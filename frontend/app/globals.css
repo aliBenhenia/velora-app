@@ -3,6 +3,21 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Velora brand: black, plus one warm "ember" accent (coral red to amber).
+   The app's classes still say purple/pink, so the colours change everywhere at once. */
+@theme {
+  --color-purple-50: #fff1ef; --color-purple-100: #ffe0db; --color-purple-200: #ffc3b8;
+  --color-purple-300: #ff9c8b; --color-purple-400: #ff6f5c; --color-purple-500: #ff4d3d;
+  --color-purple-600: #e8372a; --color-purple-700: #c0281e; --color-purple-800: #8c1e17;
+  --color-purple-900: #3d100c; --color-purple-950: #200806;
+  --color-pink-50: #fff8ec; --color-pink-100: #ffedcc; --color-pink-200: #ffd896;
+  --color-pink-300: #ffc05c; --color-pink-400: #ffa733; --color-pink-500: #ff8f1a;
+  --color-pink-600: #ef730b; --color-pink-700: #c2560a; --color-pink-800: #8a3d0f;
+  --color-pink-900: #3f1c08; --color-pink-950: #221004;
+  --color-indigo-600: #e8372a; --color-indigo-700: #c0281e;
+}
+
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -50,11 +65,11 @@
   /* Named Colors */
   --dark: #000000;
   --light: #ffffff;
-  --purple: #a259ff;
+  --purple: #ff4d3d;
   --gray: #bababa;
 
   /* Gradient */
-  --gradient-dark-purple: linear-gradient(45deg, rgba(0, 0, 0, 1) 0%, rgba(162, 89, 255, 1) 100%);
+  --gradient-dark-purple: linear-gradient(45deg, rgba(0, 0, 0, 1) 0%, rgba(255, 77, 61, 1) 100%);
 
   /* UI Tokens */
   --background: oklch(1 0 0);
@@ -157,4 +172,10 @@
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;             /* Chrome, Safari, Opera */
+}
+/* The whole app is dark. */
+html,
+body {
+  background-color: #000;
+  color-scheme: dark;
 }

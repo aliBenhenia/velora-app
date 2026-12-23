@@ -449,7 +449,7 @@ export default function HomeLayout({
           <Suspense fallback={<ChatProviderFallback />}>
             <ChatProvider>
               <CallProvider>
-              <div className="h-screen bg-[#030014] pb-24 overflow-hidden flex items-center relative">
+              <div className="h-dvh bg-black pb-[90px] overflow-hidden flex items-center relative">
                 <LightPillar />
 
                 {/* Header */}
@@ -576,7 +576,7 @@ export default function HomeLayout({
                 </motion.div>
 
                 {/* Content Area */}
-                <div className="z-10 max-w-7xl mx-auto w-full px-6 h-full pt-[90px] overflow-hidden relative">
+                <div className="z-10 max-w-7xl mx-auto w-full px-3 sm:px-6 h-full pt-[90px] overflow-hidden relative">
                   {children}
                 </div>
 
