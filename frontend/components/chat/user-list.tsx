@@ -1,3 +1,4 @@
+import { describeMessage } from '@/lib/voice';
 import { ConversationMeta, User } from "@/types/chat.types";
 import { useUserStatus } from "@/contexts/WebSocketContext";
 import { Users } from "lucide-react";
@@ -60,7 +61,7 @@ export const UserItem: React.FC<UserItemProps> = memo(({ user, isSelected, onSel
             )}
           </div>
           <p className={`text-sm truncate ${meta?.unreadCount ? 'text-white' : 'text-white/60'}`}>
-            {last ? `${last.senderId === currentUserId ? 'You: ' : ''}${last.content}` : 'Say hello 👋'}
+            {last ? `${last.senderId === currentUserId ? 'You: ' : ''}${describeMessage(last.content)}` : 'Say hello 👋'}
           </p>
         </div>
       </div>

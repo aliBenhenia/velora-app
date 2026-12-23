@@ -231,7 +231,7 @@ export default function ProfileCompletePage() {
                 <div className="text-center mb-8">
                   <UserIcon className="w-12 h-12 text-purple-300 mx-auto mb-4" />
                   <h2 className="text-3xl font-bold text-white mb-2">{"What's your gender ?"}</h2>
-                  <p className="text-purple-200">Help us personalize your experience</p>
+                  <p className="text-purple-200">A few details so people know who they're talking to</p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   {(["male", "female", "non-binary", "other"] as Gender[]).map((gender) => (
@@ -297,7 +297,7 @@ export default function ProfileCompletePage() {
                 <div className="text-center mb-8">
                   <Heart className="w-12 h-12 text-purple-300 mx-auto mb-4" />
                   <h2 className="text-3xl font-bold text-white mb-2">Who are you interested in?</h2>
-                  <p className="text-purple-200">Let us know your preferences</p>
+                  <p className="text-purple-200">Who would you like to meet?</p>
                 </div>
                 <div className="grid grid-cols-1 gap-4">
                   {(["men", "women", "both"] as SexualPreference[]).map((preference) => (
@@ -329,7 +329,7 @@ export default function ProfileCompletePage() {
                 <div className="text-center mb-8">
                   <MessageSquare className="w-12 h-12 text-purple-300 mx-auto mb-4" />
                   <h2 className="text-3xl font-bold text-white mb-2">Tell us about yourself</h2>
-                  <p className="text-purple-200">Share what makes you unique</p>
+                  <p className="text-purple-200">Say something real about yourself</p>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="biography" className="text-white text-base font-medium">
@@ -337,7 +337,7 @@ export default function ProfileCompletePage() {
                   </Label>
                   <Textarea
                     id="biography"
-                    placeholder="Share your story, interests, what makes you unique..."
+                    placeholder="What do you do on a free Sunday? What makes you laugh?"
                     value={profileData.biography}
                     onChange={(e) => setProfileData({ ...profileData, biography: e.target.value.slice(0, 150) })}
                     className="min-h-[200px] bg-white/10 border-white/20 text-white placeholder:text-white/50 rounded-2xl p-4 focus-visible:ring-2 focus-visible:ring-purple-400 text-lg"

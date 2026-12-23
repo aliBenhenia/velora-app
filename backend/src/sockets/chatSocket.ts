@@ -18,9 +18,34 @@ async function mayTalk(senderId: string, receiverId: string) {
  * Events that a browser may send. Messages themselves go through POST /api/chat/:id, which saves
  * them and checks the match, so a socket can not be used to fake or skip one.
  */
+const CALL_EVENTS = new Set(['call_offer', 'call_answer', 'call_ice', 'call_end', 'call_decline', 'call_busy']);
+
+/** Only what a call needs is passed on, never anything else the browser put in. */
+function callPayload(data: any) {
+  const out: Record<string, unknown> = {};
+  if (typeof data.callId === 'string' && data.callId.length <= 64) out.callId = data.callId;
+  if (data.description && typeof data.description.sdp === 'string' && data.description.sdp.length < 6000
+      && (data.description.type === 'offer' || data.description.type === 'answer'))
+    out.description = { type: data.description.type, sdp: data.description.sdp };
+  if (data.candidate && typeof data.candidate.candidate === 'string' && data.candidate.candidate.length < 1000)
+    out.candidate = {
+      candidate: data.candidate.candidate,
+      sdpMid: typeof data.candidate.sdpMid === 'string' ? data.candidate.sdpMid : null,
+      sdpMLineIndex: Number.isInteger(data.candidate.sdpMLineIndex) ? data.candidate.sdpMLineIndex : null,
+    };
+  return out;
+}
+
+/**
+ * Events that a browser may send. Messages themselves go through POST /api/chat/:id, which saves
+ * them and checks the match, so a socket can not be used to fake or skip one.
+ * Voice calls are browser to browser (WebRTC); the server only passes the call setup between two matches.
+ */
 export async function handleChatEvent(senderId: string, data: any) {
-  if (data?.type !== 'typing_start' && data?.type !== 'typing_stop') return;
+  const type = data?.type;
+  if (type !== 'typing_start' && type !== 'typing_stop' && !CALL_EVENTS.has(type)) return;
   const receiverId = String(data.receiverId ?? '');
-  if (!/^\d+$/.test(receiverId) || !(await mayTalk(senderId, receiverId))) return;
-  await publish(receiverId, { type: data.type, senderId, receiverId });
+  if (!/^\d+$/.test(receiverId) || receiverId === senderId || !(await mayTalk(senderId, receiverId))) return;
+  const extra = CALL_EVENTS.has(type) ? callPayload(data) : {};
+  await publish(receiverId, { type, senderId, receiverId, ...extra });
 }

@@ -88,16 +88,16 @@ export default function Home() {
           {/* Left Content */}
           <motion.div className="space-y-8">
             <motion.h1 className="text-5xl md:text-6xl font-bold text-white leading-tight">
-              Find Your Perfect{' '}
+              Meet someone{' '}
               <span className="bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
-                Match
+                worth talking to
               </span>
             </motion.h1>
 
             <motion.p className="text-xl text-white/80 leading-relaxed">
-              Connect with like-minded people who share your interests and
-              values. Velora makes it easy to find meaningful connections in a
-              safe, beautiful environment.
+              Velora shows you people near you who like the same things you do.
+              Like each other, and you can chat, send a voice note, or just call.
+              No swiping marathon, no paywall.
             </motion.p>
 
             <motion.div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
@@ -107,7 +107,7 @@ export default function Home() {
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
-                  Get Started <ArrowRight className="w-5 h-5" />
+                  Create my profile <ArrowRight className="w-5 h-5" />
                 </motion.button>
               </Link>
               <motion.button
@@ -122,16 +122,16 @@ export default function Home() {
                   section?.scrollIntoView({ behavior: 'smooth' });
                 }}
               >
-                Learn More
+                See how it works
               </motion.button>
             </motion.div>
 
             {/* Stats */}
             <motion.div className="grid grid-cols-3 gap-6 pt-8">
               {[
-                { number: 'Live', label: 'Real-time chat' },
+                { number: 'Chat', label: 'Text, voice, calls' },
                 { number: '100 km', label: 'Around you' },
-                { number: 'Free', label: 'Every feature' },
+                { number: 'Free', label: 'Nothing locked' },
               ].map((stat, i) => (
                 <motion.div
                   key={i}
@@ -171,7 +171,7 @@ export default function Home() {
                 >
                   <Sparkles className="w-24 h-24 text-pink-400 mx-auto mb-4" />
                   <p className="text-white text-lg font-semibold">
-                    Your Perfect Match Awaits
+                    Say hi first. It works.
                   </p>
                 </motion.div>
               </div>
@@ -196,28 +196,28 @@ export default function Home() {
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
         >
-          Why Choose Velora?
+          What makes it different
         </motion.h2>
 
         <div className="grid md:grid-cols-3 gap-8">
           {[
             {
               icon: Shield,
-              title: 'Safe & Secure',
+              title: 'Only matches can message you',
               description:
-                'Your privacy and safety are our top priority with verified profiles and secure messaging.',
+                'Nobody can write to you unless you both liked each other. Block or report anyone in one tap.',
             },
             {
               icon: Users,
-              title: 'Smart Matching',
+              title: 'Matches that make sense',
               description:
-                "Our algorithm learns your preferences to suggest compatible matches you'll love.",
+                'Suggestions are sorted by distance, shared interests and how active people are. Filters do the rest.',
             },
             {
               icon: Zap,
-              title: 'Instant Connections',
+              title: 'Talk the way you like',
               description:
-                'Connect with people who share your interests and values in real-time.',
+                'Messages arrive instantly. Send emojis, a voice note when typing feels slow, or start a voice call.',
             },
           ].map((feature, i) => (
             <motion.div
@@ -260,7 +260,7 @@ export default function Home() {
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
         >
-          How It Works
+          Four steps, then it's up to you
         </motion.h2>
 
         <div className="grid md:grid-cols-4 gap-6 relative">
@@ -270,30 +270,30 @@ export default function Home() {
           {[
             {
               step: 1,
-              title: 'Create Account',
+              title: 'Sign up',
               description:
-                'Sign up with your email and create a secure account in seconds.',
+                'Email or Google. Takes about a minute.',
               icon: Users,
             },
             {
               step: 2,
-              title: 'Complete Profile',
+              title: 'Show who you are',
               description:
-                'Add your photos, interests, and tell us about yourself.',
+                'A few photos, a short bio, and the things you actually care about.',
               icon: Sparkles,
             },
             {
               step: 3,
-              title: 'Get Matched',
+              title: 'Like someone',
               description:
-                'Our algorithm finds compatible matches based on your preferences.',
+                'Browse people near you. If they like you back, it is a match.',
               icon: Heart,
             },
             {
               step: 4,
-              title: 'Connect',
+              title: 'Talk',
               description:
-                'Start chatting and build meaningful connections with matches.',
+                'Chat, send a voice note, or call. The rest is up to you two.',
               icon: Users,
             },
           ].map((item, i) => (
@@ -347,10 +347,10 @@ export default function Home() {
           viewport={{ once: true }}
         >
           <h2 className="text-4xl font-bold text-white mb-4">
-            Ready to Find Your Match?
+            Your next good conversation is one profile away
           </h2>
           <p className="text-white/80 text-lg mb-8">
-            Create a profile in two minutes, then try a match and a chat with one of the demo profiles.
+            Make a profile in two minutes. Test accounts are marked, so you always know who is real.
           </p>
           <Link href="/auth/registration">
             <motion.button
@@ -358,7 +358,7 @@ export default function Home() {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
-              Create Your Profile
+              Create my profile
             </motion.button>
           </Link>
         </motion.div>
@@ -375,7 +375,7 @@ export default function Home() {
         <div className="text-center text-white/60 space-y-2">
           <p>
             Velora is a student project from 1337 Coding School.{' '}
-            <a href="https://github.com/aliBenhenia/Velora" className="text-white hover:text-purple-300 transition">
+            <a href="https://github.com/aliBenhenia/velora-app" className="text-white hover:text-purple-300 transition">
               Source code on GitHub
             </a>
           </p>

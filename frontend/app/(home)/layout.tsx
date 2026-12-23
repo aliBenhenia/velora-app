@@ -5,6 +5,7 @@ import FilterPopup from "@/components/FilterPopup";
 import NotificationPopup from "@/components/NotificationPopup";
 import LocationModal from "@/components/LocationModal";
 import { ChatProvider } from "@/contexts/ChatContext";
+import { CallProvider } from "@/components/call/CallProvider";
 import { WebSocketProvider } from "@/contexts/WebSocketContext";
 import { DiscoverProvider } from "@/contexts/discover-context";
 import { useGlobal } from "@/contexts/globalcontext";
@@ -447,6 +448,7 @@ export default function HomeLayout({
 
           <Suspense fallback={<ChatProviderFallback />}>
             <ChatProvider>
+              <CallProvider>
               <div className="h-screen bg-[#030014] pb-24 overflow-hidden flex items-center relative">
                 <LightPillar />
 
@@ -615,6 +617,7 @@ export default function HomeLayout({
                   </div>
                 </motion.div>
               </div>
+              </CallProvider>
             </ChatProvider>
           </Suspense>
         </NotificationsProvider>

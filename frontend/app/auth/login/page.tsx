@@ -101,7 +101,7 @@ export default function LoginPage() {
             className="text-center"
           >
             <h2 className="text-3xl font-bold text-white mb-3">Welcome Back</h2>
-            <p className="text-purple-200 text-lg">Sign in to continue your journey</p>
+            <p className="text-purple-200 text-lg">Good to see you again</p>
           </motion.div>
         </motion.div>
 
@@ -122,7 +122,7 @@ export default function LoginPage() {
               >
                 Sign In
               </motion.h1>
-              <p className="text-purple-200">Enter your credentials to access your account</p>
+              <p className="text-purple-200">Log in with your email or Google</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">

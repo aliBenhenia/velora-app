@@ -1,5 +1,6 @@
 "use client";
 
+import { describeMessage } from "@/lib/voice";
 import React, {
     createContext,
     useContext,
@@ -236,7 +237,8 @@ export const ChatProvider: React.FC<ChatProviderProps> = ({ children }) => {
             }
             notificationService.playSound(soundEnabled);
             const senderName = users.find((u) => u.id === otherId)?.username || "Someone";
-            const preview = message.content.length > 100 ? `${message.content.slice(0, 100)}...` : message.content;
+            const text = describeMessage(message.content);
+            const preview = text.length > 100 ? `${text.slice(0, 100)}...` : text;
             notificationService.showBrowserNotification("New Message", `${senderName}: ${preview}`);
             toast.success(`New message from ${senderName}`, { description: preview, duration: 4000 });
         },

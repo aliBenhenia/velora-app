@@ -1,5 +1,6 @@
 import { User } from "@/types/chat.types";
-import { Menu } from "lucide-react";
+import { Menu, Phone } from "lucide-react";
+import { useCall } from "@/components/call/CallProvider";
 import Image from "next/image";
 import { motion } from 'framer-motion';
 import { useUserStatus } from "@/contexts/WebSocketContext"; // Add this import
@@ -25,6 +26,18 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   // Get real-time online status from WebSocket
   const { isOnline, lastSeen } = useUserStatus(user?.id || '');
   const router = useRouter();
+  const { startCall, inCall } = useCall();
+  const callButton = user && !user.is_blocked ? (
+    <button
+      onClick={() => startCall({ id: user.id, name: user.first_name || user.username, photo: user.profile_photo })}
+      disabled={inCall}
+      title="Voice call"
+      aria-label={`Call ${user.first_name || user.username}`}
+      className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors flex-shrink-0 disabled:opacity-40"
+    >
+      <Phone className="w-5 h-5" />
+    </button>
+  ) : null;
 
   if (isMobile) {
     return (
@@ -74,7 +87,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                       animate={{ opacity: 1 }}
                       className="text-purple-300 text-xs truncate"
                     >
-                      typing...
+                      typing…
                     </motion.div>
                   )}
                 </div>
@@ -82,6 +95,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             </div>
           )}
 
+          {callButton}
           {/* <button
             onClick={onToggleSound}
             className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors flex-shrink-0"
@@ -140,7 +154,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     animate={{ opacity: 1 }}
                     className="text-purple-300 text-sm"
                   >
-                    typing...
+                    typing…
                   </motion.div>
                 )}
               </div>
@@ -150,6 +164,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
             {totalMessages > 0 && (
               <span className="hidden md:inline">{`${totalMessages} messages`}</span>
             )}
+            {callButton}
             {/* <button
               onClick={onToggleSound}
               className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors"

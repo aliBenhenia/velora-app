@@ -5,8 +5,12 @@ import { pool } from '../config/config.js';
 import { isUserOnline, publish } from '../config/realtime.js';
 import { canChat, getConversations, getMessagesPaginated, markMessagesAsRead, saveMessage } from '../models/chatModel.js';
 import { createAndSendNotification } from '../utils/notificationHelper.js';
+import { InvalidPhoto, saveAudioFile } from '../utils/photoStore.js';
 
 const MAX_MESSAGE_LENGTH = 2000;
+/** A voice message is stored as a normal message: `::voice::/uploads/<file>::<seconds>`. */
+export const VOICE_PREFIX = '::voice::';
+const MAX_VOICE_SECONDS = 120;
 
 const parseId = (value: unknown) => {
   const id = Number(value);
@@ -91,6 +95,7 @@ export async function sendMessage(req: Request, res: Response) {
 
     const content = typeof req.body.content === 'string' ? req.body.content.trim() : '';
     if (!content) return res.status(400).json({ error: 'Message cannot be empty' });
+    if (content.startsWith(VOICE_PREFIX)) return res.status(400).json({ error: 'Invalid message' });
     if (content.length > MAX_MESSAGE_LENGTH)
       return res.status(400).json({ error: `Message is too long (max ${MAX_MESSAGE_LENGTH} characters)` });
 
@@ -105,6 +110,37 @@ export async function sendMessage(req: Request, res: Response) {
     res.status(201).json(message);
   } catch (error) {
     fail(res, error, 'sendMessage');
+  }
+}
+
+export async function sendVoiceMessage(req: Request, res: Response) {
+  try {
+    const me = Number(req.user.data.id);
+    const other = parseId(req.params.receiverId);
+    if (!other) return res.status(400).json({ error: 'Invalid user' });
+    const file = (req as any).file as { buffer: Buffer } | undefined;
+    if (!file?.buffer?.length) return res.status(400).json({ error: 'No recording received' });
+    const seconds = Math.round(Number(req.body.duration));
+    if (!Number.isFinite(seconds) || seconds < 1 || seconds > MAX_VOICE_SECONDS)
+      return res.status(400).json({ error: `Voice messages can be 1 to ${MAX_VOICE_SECONDS} seconds long` });
+
+    const allowed = await canChat(me, other);
+    if (allowed !== 'ok') return refuse(res, allowed);
+
+    let url: string;
+    try {
+      url = await saveAudioFile(file.buffer);
+    } catch (error) {
+      if (error instanceof InvalidPhoto) return res.status(400).json({ error: error.message });
+      throw error;
+    }
+    const message = await saveMessage(me, other, `${VOICE_PREFIX}${url}::${seconds}`);
+    await announce(message);
+    await createAndSendNotification(other, 'message', me).catch((error) => console.error('Notification failed:', error));
+    await answerForDemo(me, other).catch((error) => console.error('Demo reply failed:', error));
+    res.status(201).json(message);
+  } catch (error) {
+    fail(res, error, 'sendVoiceMessage');
   }
 }
 

@@ -106,7 +106,7 @@ test('discover, search and privacy', async () => {
   const found = near.body.suggestions.find((s) => s.username === amal.name);
   assert.ok(found, 'nearby member is suggested');
   assert.equal(Number(found.latitude), 33.3, 'position is rounded');
-  assert.ok(near.body.suggestions.some((s) => s.username.startsWith('demo_')));
+  assert.ok(near.body.suggestions.some((s) => /^[a-z]+\.[a-z]+$/.test(s.username)), 'test accounts are suggested');
   assert.ok(near.body.suggestions.every((s) => s.gender === 'female'));
   const tagged = await bilal.call('POST', `/suggestions?tags=${encodeURIComponent('#music,#art')}`);
   assert.ok(tagged.body.suggestions.every((s) => s.tags.some((t) => t.name === '#art')));
@@ -156,6 +156,19 @@ test('like, match, chat, typing, receipts and presence across instances', async 
   assert.equal(page.messages.length + older.messages.length, 27);
   assert.equal(older.pagination.hasMore, false);
 
+  // Voice call setup passes between the two instances: a realistic audio offer, an answer, a candidate, the end.
+  const sdp = ['v=0', 'o=- 4611731400430051336 2 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE 0', 'm=audio 9 UDP/TLS/RTP/SAVPF 111 63 9 0 8 13 110 126',
+    ...Array.from({ length: 40 }, (_, i) => `a=extmap:${i} urn:ietf:params:rtp-hdrext:example-${i}`)].join('\r\n') + '\r\n';
+  amal.ws.send(JSON.stringify({ type: 'call_offer', receiverId: bilal.id, callId: 'c1', description: { type: 'offer', sdp }, junk: 'x' }));
+  const offer = await bilal.waitFor((e) => e.type === 'call_offer');
+  assert.deepEqual([offer.senderId, offer.callId, offer.description.sdp, offer.junk], [amal.id, 'c1', sdp, undefined]);
+  bilal.ws.send(JSON.stringify({ type: 'call_answer', receiverId: amal.id, callId: 'c1', description: { type: 'answer', sdp } }));
+  assert.equal((await amal.waitFor((e) => e.type === 'call_answer')).description.type, 'answer');
+  amal.ws.send(JSON.stringify({ type: 'call_ice', receiverId: bilal.id, callId: 'c1', candidate: { candidate: 'candidate:1 1 udp 2122260223 192.0.2.1 54400 typ host', sdpMid: '0', sdpMLineIndex: 0 } }));
+  assert.equal((await bilal.waitFor((e) => e.type === 'call_ice')).candidate.sdpMLineIndex, 0);
+  bilal.ws.send(JSON.stringify({ type: 'call_end', receiverId: amal.id, callId: 'c1' }));
+  await amal.waitFor((e) => e.type === 'call_end' && e.callId === 'c1');
+
   bilal.ws.close();
   await amal.waitFor((e) => e.type === 'user_status_change' && e.data.userId === bilal.id && e.data.status === 'offline', 8000);
 });
@@ -170,12 +183,34 @@ test('unlike and block close the chat', async () => {
   assert.equal((await amal.call('POST', `/chat/${bilal.id}`, { content: 'hi' })).status, 201);
 });
 
-test('a demo profile matches and answers', async () => {
-  assert.equal((await amal.call('POST', '/like/demo_yassine')).body.isMatch, true);
-  const demo = (await amal.call('GET', '/chat/users')).body.users.find((u) => u.username === 'demo_yassine');
+test('a test account matches and answers', async () => {
+  assert.equal((await amal.call('POST', '/like/salma.benali')).body.isMatch, true);
+  const demo = (await amal.call('GET', '/chat/users')).body.users.find((u) => u.username === 'salma.benali');
   await amal.call('POST', `/chat/${demo.id}`, { content: 'hello' });
   const { messages } = (await amal.call('GET', `/chat/${demo.id}`)).body;
   assert.equal(messages.length, 2);
-  assert.match(messages[1].content, /demo profile/i);
-  assert.equal((await new Client(A, 'x').call('POST', '/auth/login', { username: 'demo_yassine', password: PASSWORD })).status, 400);
+  assert.match(messages[1].content, /test account/i);
+  assert.equal((await new Client(A, 'x').call('POST', '/auth/login', { username: 'salma.benali', password: PASSWORD })).status, 400);
+});
+
+test('voice messages are saved, played back and announced', async () => {
+  const demo = (await amal.call('GET', '/chat/users')).body.users.find((u) => u.username === 'salma.benali');
+  const webm = Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), randomBytes(400)]);
+  const form = new FormData();
+  form.append('voice', new Blob([webm], { type: 'audio/webm' }), 'voice.webm');
+  form.append('duration', '7');
+  const sent = await amal.call('POST', `/chat/${demo.id}/voice`, form);
+  assert.equal(sent.status, 201, JSON.stringify(sent.body));
+  const m = /^::voice::(\/uploads\/[\w-]+\.webm)::7$/.exec(sent.body.content);
+  assert.ok(m, sent.body.content);
+  const audio = await fetch(`${A}${m[1]}`, { headers: { range: 'bytes=0-3' } });
+  assert.equal(audio.status, 206);
+  assert.equal(audio.headers.get('content-type'), 'audio/webm');
+  assert.deepEqual([...new Uint8Array(await audio.arrayBuffer())], [0x1a, 0x45, 0xdf, 0xa3]);
+
+  const fake = new FormData();
+  fake.append('voice', new Blob([Buffer.from('not audio at all, just text')]), 'x.webm');
+  fake.append('duration', '3');
+  assert.equal((await amal.call('POST', `/chat/${demo.id}/voice`, fake)).status, 400);
+  assert.equal((await amal.call('POST', `/chat/${demo.id}`, { content: '::voice::/uploads/x.webm::3' })).status, 400);
 });

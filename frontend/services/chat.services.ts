@@ -79,6 +79,15 @@ export class ChatService {
     }
   }
 
+  async sendVoice(userId: string, recording: Blob, seconds: number): Promise<any> {
+    const form = new FormData();
+    const ext = recording.type.includes('mp4') ? 'm4a' : recording.type.includes('ogg') ? 'ogg' : 'webm';
+    form.append('voice', recording, `voice.${ext}`);
+    form.append('duration', String(Math.max(1, Math.round(seconds))));
+    const response = await api.post(`/chat/${userId}/voice`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+    return response.data;
+  }
+
   async markAsRead(userId: string): Promise<void> {
     try {
       await api.post(`/chat/${userId}/read`);

@@ -3,6 +3,8 @@ import { AnimatePresence } from "framer-motion";
 import { CheckCheck, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { memo } from "react";
+import { parseVoice } from "@/lib/voice";
+import { VoiceBubble } from "./voice-bubble";
 
 interface MessageBubbleProps {
   message: Message;
@@ -11,6 +13,7 @@ interface MessageBubbleProps {
 
 export const MessageBubble: React.FC<MessageBubbleProps> = memo(({ message, currentUserId }) => {
   const isSender = message.senderId === currentUserId;
+  const voice = parseVoice(message.content);
 
   return (
     <motion.div
@@ -37,9 +40,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = memo(({ message, curr
         )}
 
         <div className="relative z-10">
-          <p className="text-sm break-all whitespace-normal word-break-break-word">
-            {message.content}
-          </p>
+          {voice ? (
+            <VoiceBubble url={voice.url} seconds={voice.seconds} mine={isSender} />
+          ) : (
+            <p className="text-sm whitespace-pre-wrap break-words">
+              {message.content}
+            </p>
+          )}
 
           <div className={`flex items-center justify-end gap-1 mt-1.5 ${isSender ? "text-white/70" : "text-white/50"}`}>
             <span className="text-xs whitespace-nowrap">

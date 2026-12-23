@@ -6,7 +6,10 @@ import { useWebSocket } from '@/contexts/WebSocketContext';
 import { ChatLayout } from '@/components/chat.components';
 import { ChatHeader, ChatEmptyState, ChatMessages, ChatSidebar, ChatInput } from '@/components/chat/exports';
 import { useSearchParams } from 'next/navigation';
+import { useCallback } from 'react';
 import { useEffect } from 'react';
+import { toast } from 'sonner';
+import { ChatService } from '@/services/chat.services';
 
 export default function ChatPage() {
   const {
@@ -27,6 +30,17 @@ export default function ChatPage() {
 
   const selectedUser = state.users.find(user => user.id === state.selectedUserId);
 
+  // The saved message comes back through the live connection, like any other message.
+  const sendVoice = useCallback(async (recording: Blob, seconds: number) => {
+    if (!state.selectedUserId) return;
+    try {
+      await ChatService.getInstance().sendVoice(state.selectedUserId, recording, seconds);
+    } catch (error: any) {
+      toast(error?.response?.data?.error || 'Could not send the voice message.');
+      throw error;
+    }
+  }, [state.selectedUserId]);
+
   useEffect(() => {
     const userId = searchParams?.get('id');
     if (userId && !state.selectedUserId) {
@@ -39,7 +53,7 @@ export default function ChatPage() {
       <div className="h-full flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="w-8 h-8 text-white animate-spin" />
-          <div className="text-white text-xl">Loading chat...</div>
+          <div className="text-white text-xl">Loading your conversations…</div>
         </div>
       </div>
     );
@@ -95,6 +109,7 @@ export default function ChatPage() {
               value={state.newMessage}
               onChange={setNewMessage}
               onSend={sendMessage}
+              onSendVoice={sendVoice}
               onTyping={handleTyping}
               onKeyDown={handleKeyDown}
               disabled={!selectedUser || state.sending}
