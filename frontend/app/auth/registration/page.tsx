@@ -81,7 +81,7 @@ export default function RegisterPage() {
             <div className="size-[]  flex items-center justify-center">
               <Logo width={100} height={100} color="white" />
             </div>
-            <span className="text-2xl font-bold text-white">Velora</span>
+            <span className="text-2xl font-bold text-white">Sahbi</span>
           </motion.div>
 
           <motion.div
@@ -90,7 +90,7 @@ export default function RegisterPage() {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="text-center"
           >
-            <h2 className="text-3xl font-bold text-white mb-3">Join Velora</h2>
+            <h2 className="text-3xl font-bold text-white mb-3">Join Sahbi</h2>
             <p className="text-purple-200 text-lg">
               Create your account and start connecting
             </p>

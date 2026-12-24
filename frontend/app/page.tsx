@@ -7,6 +7,7 @@ import {
   ArrowRight, Check, GraduationCap, UserPlus, ChevronDown, Heart, MapPin, Mic, Phone, Search, Shield, Sparkles, Video, X, Eye, Coffee, Clock, MessageCircle,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
+import MoroccoFlag from '@/components/MoroccoFlag';
 
 /* ------------------------------------------------------------------ */
 /* Small building blocks                                               */
@@ -265,11 +266,11 @@ function WhoAreYou() {
 const FAQ = [
   { q: 'Is it really free?', a: 'Yes. Likes, chat, voice notes, voice and video calls are all free. There is no paid plan and nothing hidden behind one. We are students too.' },
   { q: 'Is it only for students?', a: 'It is made for students, but anyone 18 or older can join. You must be 18+ to sign up. Adding your school is optional.' },
-  { q: 'Is this a dating app?', a: 'No. Velora is for finding study partners, project teammates and friends. You choose what you are looking for on your profile.' },
+  { q: 'Is this a dating app?', a: 'No. Sahbi is for finding study partners, project teammates and friends. You choose what you are looking for on your profile.' },
   { q: 'Who can send me messages?', a: 'Only people you are connected with, which means you both tapped Connect. If someone bothers you, block or report them from their profile or the chat.' },
   { q: 'Can people see where I live?', a: 'No. Others only see roughly how far away you are, never your address or exact position.' },
-  { q: 'Do I need to share my phone number?', a: 'No. You sign up with just your email, and calls happen inside Velora.' },
-  { q: 'Who made Velora?', a: 'Velora started as Matcha, a project at 1337 Coding School (part of the 42 network), built by Ali Benhenia and Nourdine, and grew into a full app. The profiles in the pictures on this page are drawings, not real people.' },
+  { q: 'Do I need to share my phone number?', a: 'No. You sign up with just your email, and calls happen inside Sahbi.' },
+  { q: 'Who made Sahbi?', a: 'Sahbi (formerly Velora) started as Matcha, a project at 1337 Coding School (part of the 42 network), built by Ali Benhenia and Nourdine, and grew into a full app. The profiles in the pictures on this page are drawings, not real people.' },
 ];
 
 function Faq() {
@@ -321,7 +322,7 @@ const FOUNDERS = [
     role: 'Co-founder',
     photo: 'https://avatars.githubusercontent.com/u/88409152?s=400&v=4',
     initials: 'N',
-    note: 'Built Matcha with Ali at 1337, the project Velora grew out of.',
+    note: 'Built Matcha with Ali at 1337, the project Sahbi grew out of.',
     links: [{ label: 'GitHub', href: 'https://github.com/noureddine-ake' }],
   },
 ];
@@ -348,7 +349,7 @@ function Founders() {
   return (
     <section id="team" className="mx-auto max-w-5xl px-5 py-20">
       <motion.div {...fadeUp} className="mx-auto mb-10 max-w-2xl text-center">
-        <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-[#ff8a3d]">Who made Velora</p>
+        <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-[#ff8a3d]">Who made Sahbi</p>
         <h2 className="mb-4 text-[32px] font-bold leading-[1.1] md:text-4xl">Two friends from 1337 who wanted an easier way to find their people</h2>
         <p className="text-[16px] text-white/60">It started as our Matcha project at 1337 Coding School. We kept going because finding teammates and study partners on a big campus is harder than it should be.</p>
       </motion.div>
@@ -400,7 +401,7 @@ export default function Home() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
           <Link href="/" className="flex items-center gap-2">
             <Logo width={28} height={28} color="white" />
-            <span className="text-[19px] font-bold">Velora</span>
+            <span className="text-[19px] font-bold">Sahbi</span>
           </Link>
           <div className="hidden items-center gap-8 text-[14px] text-white/70 md:flex">
             <a href="#for-you" className="hover:text-white">Who it&apos;s for</a>
@@ -420,7 +421,7 @@ export default function Home() {
         <div>
           <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
             className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[13px] text-white/75">
-            <Sparkles className="h-3.5 w-3.5 text-[#ff8a3d]" /> Made by students, for students · 100% free
+            <MoroccoFlag className="h-4 w-6 rounded-[3px]" /> Made in Morocco, by students · 100% free
           </motion.p>
           <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.05 }}
             className="mb-5 text-[44px] font-bold leading-[1.02] tracking-tight sm:text-6xl md:text-[68px]">
@@ -540,8 +541,8 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-white/10 px-5 py-8 text-center text-[13px] text-white/45">
-        <p>Made by Ali Benhenia and Nourdine. Velora began as Matcha, a project at 1337 Coding School (42 network). <a href="https://github.com/aliBenhenia/velora-app" className="text-white/70 hover:text-white" target="_blank" rel="noreferrer">Source on GitHub</a></p>
-        <p className="mt-1">© 2026 Velora</p>
+        <p>Made by Ali Benhenia and Nourdine. Sahbi (formerly Velora) began as Matcha, a project at 1337 Coding School (42 network). <a href="https://github.com/aliBenhenia/velora-app" className="text-white/70 hover:text-white" target="_blank" rel="noreferrer">Source on GitHub</a></p>
+        <p className="mt-1 inline-flex items-center gap-1.5">© 2026 Sahbi · Made in Morocco <MoroccoFlag className="h-3 w-[18px] rounded-[2px]" /></p>
       </footer>
 
       {/* Sticky join bar on phones */}

@@ -467,7 +467,7 @@ export default function HomeLayout({
                       <div className="w-8 h-8  flex items-center justify-center">
                         <Logo width={32} height={32} color="white" />
                       </div>
-                      <span className="text-xl font-bold text-white">Velora</span>
+                      <span className="text-xl font-bold text-white">Sahbi</span>
                     </Link>
 
                     <div className="flex items-center gap-2">

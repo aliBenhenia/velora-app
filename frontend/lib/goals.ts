@@ -1,4 +1,4 @@
-/** What a student can be on Velora for. Keep in sync with GOALS in the backend profile controller. */
+/** What a student can be on Sahbi for. Keep in sync with GOALS in the backend profile controller. */
 export const GOALS = [
   { id: "study", emoji: "📚", label: "Study partner" },
   { id: "project", emoji: "💻", label: "Project teammate" },

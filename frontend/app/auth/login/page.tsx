@@ -91,7 +91,7 @@ export default function LoginPage() {
             <div className="size-[]  flex items-center justify-center">
               <Logo width={100} height={100} color="white" />
             </div>
-            <span className="text-2xl font-bold text-white">Velora</span>
+            <span className="text-2xl font-bold text-white">Sahbi</span>
           </motion.div>
 
           <motion.div

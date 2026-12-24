@@ -5,7 +5,7 @@ import "./globals.css";
 import { GlobalProvider } from "@/contexts/globalcontext";
 
 export const metadata: Metadata = {
-  title: "Velora: meet students near your campus",
+  title: "Sahbi: find your people on campus",
   description: "Find study partners, project teammates and friends near your campus. Free, for students 18+.",
 };
 
