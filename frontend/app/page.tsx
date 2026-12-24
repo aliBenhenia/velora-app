@@ -316,7 +316,7 @@ const FOUNDERS = [
   {
     name: 'Nourdine',
     role: 'Co-founder',
-    photo: '',
+    photo: 'https://avatars.githubusercontent.com/u/88409152?s=400&v=4',
     initials: 'N',
     note: 'Built Matcha with Ali at 1337, the project Velora grew out of.',
     links: [{ label: 'GitHub', href: 'https://github.com/noureddine-ake' }],
