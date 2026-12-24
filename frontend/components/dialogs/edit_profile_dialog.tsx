@@ -21,7 +21,6 @@ export default function EditProfileDialog({ setIsEditing }: EditProfileDialogPro
     username: user?.username || "",
     email: user?.email || "",
     gender: user?.gender || "",
-    sexual_preference: user?.sexual_preference || "",
     biography: user?.biography || "",
     birth_date: user?.birth_date || "",
     city: user?.city || "",
@@ -175,20 +174,6 @@ export default function EditProfileDialog({ setIsEditing }: EditProfileDialogPro
                   <option value="female">Female</option>
                   <option value="Non-binary">Non-binary</option>
                   <option value="Other">Other</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-white mb-2">Show me</label>
-                <select
-                  name="sexual_preference"
-                  value={formData.sexual_preference || ""}
-                  onChange={handleChange}
-                  className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
-                >
-                  <option value="">Select preference</option>
-                  <option value="men">Men</option>
-                  <option value="women">Women</option>
-                  <option value="both">Both</option>
                 </select>
               </div>
             </div>

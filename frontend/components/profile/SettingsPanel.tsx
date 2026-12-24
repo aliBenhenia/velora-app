@@ -82,7 +82,6 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
     username: user?.username || "",
     email: user?.email || "",
     gender: user?.gender || "",
-    sexual_preference: user?.sexual_preference || "",
     biography: user?.biography || "",
     birth_date: user?.birth_date || "",
     city: user?.city || "",
@@ -99,7 +98,6 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
         username: user.username || "",
         email: user.email || "",
         gender: user.gender || "",
-        sexual_preference: user.sexual_preference || "",
         biography: user.biography || "",
         birth_date: user.birth_date || "",
         city: user.city || "",
@@ -303,17 +301,6 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                           { value: "Other", label: "Other" },
                         ]}
                         placeholder="Select gender"
-                      />
-                      <SelectInput
-                        label="Show me"
-                        value={formData.sexual_preference || ""}
-                        onChange={(value) => handleChange("sexual_preference", value)}
-                        options={[
-                          { value: "both", label: "Everyone" },
-                          { value: "women", label: "Women only" },
-                          { value: "men", label: "Men only" },
-                        ]}
-                        placeholder="Everyone"
                       />
                     </div>
 

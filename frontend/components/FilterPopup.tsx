@@ -115,30 +115,6 @@ const FilterPopup = () => {
 
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
-                    <Star className="w-4 h-4 text-yellow-400" />
-                    <Label className="text-sm text-white">Fame Rating</Label>
-                    <span className="text-sm text-yellow-300 ml-auto">{discover.filters.minFame} - {discover.filters.maxFame}</span>
-                  </div>
-                  <div className="space-y-3">
-                    <Slider
-                      value={[discover.filters.minFame]}
-                      min={0}
-                      max={discover.filters.maxFame}
-                      step={1}
-                      onValueChange={(v: number[]) => handleChange("minFame", v)}
-                    />
-                    <Slider
-                      value={[discover.filters.maxFame]}
-                      min={discover.filters.minFame}
-                      max={5}
-                      step={1}
-                      onValueChange={(v: number[]) => handleChange("maxFame", v)}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
                     <ArrowUpDown className="w-4 h-4 text-blue-400" />
                     <Label className="text-sm text-white">Sort By</Label>
                   </div>
@@ -157,9 +133,6 @@ const FilterPopup = () => {
                       </SelectItem>
                       <SelectItem value="age" className="text-white focus:bg-white/10 focus:text-white">
                         Age
-                      </SelectItem>
-                      <SelectItem value="fame" className="text-white focus:bg-white/10 focus:text-white">
-                        Fame
                       </SelectItem>
                     </SelectContent>
                   </Select>

@@ -128,16 +128,7 @@ export const searchSuggestions = async (
   users = users.filter(u => u.is_demo || Number(u.distance) <= maxDist);
   const city = filters.city?.toLowerCase();
   if (city) users = users.filter(u => `${u.city ?? ''} ${u.country ?? ''}`.toLowerCase().includes(city));
-  // 4. Gender and preference filtering
-  users = users.filter(u => {
-    // Current user preference check
-    if (currentUser.sexual_preference === 'male' && u.gender !== 'male') return false;
-    if (currentUser.sexual_preference === 'female' && u.gender !== 'female') return false;
-
-    // "Show me" is one-way: Velora is for study partners, teammates and friends, not dating.
-
-    return true;
-  });
+  // 4. No gender filtering: Velora is for study partners, teammates and friends, not dating.
   // 5. Age and Fame filtering
   if (filters.minAge) users = users.filter(u => parseInt(u.age) >= (filters.minAge || 0));
   if (filters.maxAge) users = users.filter(u => parseInt(u.age) <= (filters.maxAge || 1000));

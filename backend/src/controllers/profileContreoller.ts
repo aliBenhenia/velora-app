@@ -590,13 +590,18 @@ export const updateProfile = async (req: any, res: any): Promise<void | Response
       const userId = req.user?.data?.id;
       if (!userId) return res.status(401).json({ error: 'Unauthorized' });
 
-      const { gender, sexualPreference, birth_date, biography = '', profilePhotoIndex } = req.body;
+      const { gender, birth_date, biography = '', profilePhotoIndex } = req.body;
+      // Velora is not a dating app: everyone sees everyone, so the old preference is always "both".
+      const sexualPreference = 'both';
+      let goals: string[] = [];
+      try {
+        const raw = typeof req.body.goals === 'string' ? JSON.parse(req.body.goals) : req.body.goals;
+        if (Array.isArray(raw)) goals = [...new Set(raw.filter((g: unknown) => typeof g === 'string' && GOALS.includes(g)))] as string[];
+      } catch { goals = []; }
       const interests = parseTags(req.body.interests);
       const files: any[] = req.files ?? [];
 
       if (!GENDERS.includes(gender)) return res.status(400).json({ error: 'Please choose your gender' });
-      if (!['men', 'women', 'both'].includes(sexualPreference))
-        return res.status(400).json({ error: 'Please choose who you are interested in' });
       if (!birth_date || Number.isNaN(Date.parse(birth_date)))
         return res.status(400).json({ error: 'Please enter your birth date' });
       if (!isValidAge(birth_date))
@@ -615,8 +620,8 @@ export const updateProfile = async (req: any, res: any): Promise<void | Response
       // All or nothing, so that a failure half way can simply be tried again.
       const user = await withTransaction(async (client) => {
         await client.query(
-          `INSERT INTO profiles (user_id, gender, sexual_preference, biography, birth_date) VALUES ($1, $2, $3, $4, $5)`,
-          [userId, gender, toDatabasePreference(sexualPreference), String(biography).slice(0, 150), birth_date]
+          `INSERT INTO profiles (user_id, gender, sexual_preference, biography, birth_date, goals) VALUES ($1, $2, $3, $4, $5, $6)`,
+          [userId, gender, toDatabasePreference(sexualPreference), String(biography).slice(0, 150), birth_date, goals]
         );
         for (const [index, url] of saved.entries()) {
           await client.query(

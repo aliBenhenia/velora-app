@@ -2,7 +2,7 @@ import * as entities from "./entities/index.js";
 import { pool } from "../src/config/config.js";
 import { removeUsers } from "./demo.js";
 
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 
 const currentVersion = async (): Promise<number> => {
   const { rows } = await pool.query("SELECT to_regclass('public.schema_meta') AS meta");
@@ -44,6 +44,8 @@ export async function initDB() {
       ALTER TABLE profiles ADD COLUMN IF NOT EXISTS campus VARCHAR(80);
       -- What a student is here for: study, project, friends, sport, language, roommate.
       ALTER TABLE profiles ADD COLUMN IF NOT EXISTS goals TEXT[] NOT NULL DEFAULT '{}';
+      -- Not a dating app: nobody filters people by gender any more.
+      UPDATE profiles SET sexual_preference = 'both' WHERE sexual_preference IS DISTINCT FROM 'both';
 
       CREATE UNIQUE INDEX IF NOT EXISTS likes_pair ON likes (liker_user_id, liked_user_id);
       CREATE INDEX IF NOT EXISTS likes_liked ON likes (liked_user_id);

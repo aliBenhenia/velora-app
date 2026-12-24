@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { GraduationCap, MapPin, Mail, Calendar, VenusAndMars, Heart, MessageCircleHeart } from "lucide-react";
+import { goalInfo } from "@/lib/goals";
+import { GraduationCap, MapPin, Mail, Calendar } from "lucide-react";
 import { User } from "@/contexts/globalcontext";
 
 interface ProfileInfoProps {
@@ -55,21 +56,16 @@ export default function ProfileInfo({
                     )}
                 </div>
 
-                {/* Tags: Rating, Gender, Sexual Preference */}
-                <div className="flex items-center gap-4 mt-3">
-                    <div className="flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full">
-                        <Heart className="w-5 h-5 text-red-500 fill-current" />
-                        <span className="font-semibold">{currentProfile.fame_rating}</span>
+                {/* What they are here for */}
+                {(currentProfile.goals?.length ?? 0) > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 mt-3">
+                        {currentProfile.goals!.map((g: string) => goalInfo(g) && (
+                            <span key={g} className="bg-white/10 px-3 py-1 rounded-full text-sm">
+                                {goalInfo(g)!.emoji} {goalInfo(g)!.label}
+                            </span>
+                        ))}
                     </div>
-                    <div className="flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full">
-                        <VenusAndMars className="w-5 h-5 text-blue-400" />
-                        <span>{currentProfile.gender}</span>
-                    </div>
-                    <div className="flex items-center gap-1 bg-white/10 px-3 py-1 rounded-full">
-                        <MessageCircleHeart className="w-5 h-5 text-purple-400" />
-                        <span>{currentProfile.sexual_preference}</span>
-                    </div>
-                </div>
+                )}
 
                 {/* Email - only for own profile */}
                 {isCurrentUser && currentProfile?.email && (

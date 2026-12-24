@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+import { GOALS } from "@/lib/goals"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -10,17 +11,16 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { AgeDatePicker } from "@/components/ui/age-date-picker"
 import { motion, AnimatePresence } from "framer-motion"
-import { X, Upload, Check, Heart, UserIcon, MessageSquare, Tag, Camera } from "lucide-react"
+import { X, Upload, Check, UserIcon, MessageSquare, Tag, Camera, GraduationCap } from "lucide-react"
 import Image from "next/image"
 import api, { errorMessage } from "@/lib/api"
 import { format } from "date-fns"
 
 type Gender = "male" | "female" | "non-binary" | "other"
-type SexualPreference = "men" | "women" | "both"
 
 interface ProfileData {
   gender: Gender | ""
-  sexualPreference: SexualPreference | ""
+  goals: string[]
   birthDate: string
   biography: string
   interests: string[]
@@ -48,7 +48,7 @@ export default function ProfileCompletePage() {
   const [currentStep, setCurrentStep] = useState(1)
   const [profileData, setProfileData] = useState<ProfileData>({
     gender: "",
-    sexualPreference: "",
+    goals: [],
     birthDate: "",
     biography: "",
     interests: [],
@@ -78,8 +78,8 @@ export default function ProfileCompletePage() {
     setProfileData({ ...profileData, gender })
   }
 
-  const handlePreferenceSelect = (preference: SexualPreference) => {
-    setProfileData({ ...profileData, sexualPreference: preference })
+  const toggleGoal = (id: string) => {
+    setProfileData({ ...profileData, goals: profileData.goals.includes(id) ? profileData.goals.filter((g) => g !== id) : [...profileData.goals, id] })
   }
 
   const handleAddInterest = (interest: string) => {
@@ -147,7 +147,7 @@ export default function ProfileCompletePage() {
     try {
       const formData = new FormData()
       formData.append("gender", profileData.gender)
-      formData.append("sexualPreference", profileData.sexualPreference)
+      formData.append("goals", JSON.stringify(profileData.goals))
       formData.append("birth_date", profileData.birthDate)
       formData.append("biography", profileData.biography)
       formData.append("interests", JSON.stringify(profileData.interests))
@@ -182,7 +182,7 @@ export default function ProfileCompletePage() {
       case 1:
         return profileData.gender !== ""
       case 2:
-        return profileData.sexualPreference !== ""
+        return profileData.goals.length > 0
       case 3:
         return profileData.birthDate !== ""
       case 4:
@@ -284,7 +284,7 @@ export default function ProfileCompletePage() {
               </motion.div>
             )}
 
-            {/* Step 2: Sexual Preference */}
+            {/* Step 2: What they are looking for */}
             {currentStep === 2 && (
               <motion.div
                 key="step2"
@@ -295,21 +295,23 @@ export default function ProfileCompletePage() {
                 className="space-y-6"
               >
                 <div className="text-center mb-8">
-                  <Heart className="w-12 h-12 text-purple-300 mx-auto mb-4" />
-                  <h2 className="text-3xl font-bold text-white mb-2">Who should we show you?</h2>
-                  <p className="text-purple-200">Study partners, teammates or friends. You can change this later.</p>
+                  <GraduationCap className="w-12 h-12 text-purple-300 mx-auto mb-4" />
+                  <h2 className="text-3xl font-bold text-white mb-2">What are you looking for?</h2>
+                  <p className="text-purple-200">Pick one or more. You can change this later.</p>
                 </div>
-                <div className="grid grid-cols-1 gap-4">
-                  {(["both", "women", "men"] as SexualPreference[]).map((preference) => (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {GOALS.map((g) => (
                     <button
-                      key={preference}
-                      onClick={() => handlePreferenceSelect(preference)}
-                      className={`p-6 rounded-2xl border-2 transition-all duration-200 ${profileData.sexualPreference === preference
+                      key={g.id}
+                      type="button"
+                      aria-pressed={profileData.goals.includes(g.id)}
+                      onClick={() => toggleGoal(g.id)}
+                      className={`p-5 rounded-2xl border-2 text-left transition-all duration-200 ${profileData.goals.includes(g.id)
                         ? "border-purple-400 bg-purple-400/20 shadow-lg shadow-purple-500/20"
                         : "border-white/20 bg-white/5 hover:border-purple-400/50 hover:bg-white/10"
                         }`}
                     >
-                      <span className="text-white text-lg font-medium">{preference === "both" ? "Everyone" : preference === "women" ? "Women only" : "Men only"}</span>
+                      <span className="text-white text-lg font-medium">{g.emoji} {g.label}</span>
                     </button>
                   ))}
                 </div>
