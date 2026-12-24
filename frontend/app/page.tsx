@@ -266,7 +266,7 @@ const FAQ = [
   { q: 'Who can send me messages?', a: 'Only people you matched with, which means you both liked each other. If someone bothers you, block or report them from their profile or the chat.' },
   { q: 'Can people see where I live?', a: 'No. Others only see roughly how far away you are, never your address or exact position.' },
   { q: 'Do I need to share my phone number?', a: 'No. You sign up with just your email, and calls happen inside Velora.' },
-  { q: 'Who made Velora?', a: 'Velora started as Matcha, a project at 1337 Coding School (part of the 42 network), and grew into a full app. The profiles in the pictures on this page are drawings, not real people.' },
+  { q: 'Who made Velora?', a: 'Velora started as Matcha, a project at 1337 Coding School (part of the 42 network), built by Ali Benhenia and Nourdine, and grew into a full app. The profiles in the pictures on this page are drawings, not real people.' },
 ];
 
 function Faq() {
@@ -290,6 +290,82 @@ function Faq() {
               )}
             </AnimatePresence>
           </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+
+/* ------------------------------------------------------------------ */
+/* The people behind it                                                */
+/* ------------------------------------------------------------------ */
+
+const FOUNDERS = [
+  {
+    name: 'Ali Benhenia',
+    role: 'Co-founder',
+    photo: 'https://ali-benhenia.vercel.app/me.jpg',
+    initials: 'AB',
+    note: 'Turned our school project into the app you see here: the chat, calls and the new design.',
+    links: [
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ali-benhenia/' },
+      { label: 'GitHub', href: 'https://github.com/aliBenhenia' },
+    ],
+  },
+  {
+    name: 'Nourdine',
+    role: 'Co-founder',
+    photo: '',
+    initials: 'N',
+    note: 'Built Matcha with Ali at 1337, the project Velora grew out of.',
+    links: [{ label: 'GitHub', href: 'https://github.com/noureddine-ake' }],
+  },
+];
+
+function FounderPhoto({ photo, initials, name }: { photo: string; initials: string; name: string }) {
+  const [broken, setBroken] = useState(false);
+  // An image that failed before the page woke up never fires onError, so check it once here too.
+  const check = (el: HTMLImageElement | null) => {
+    if (el && el.complete && el.naturalWidth === 0) setBroken(true);
+  };
+  return (
+    <span className="block h-24 w-24 shrink-0 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 p-[3px]">
+      {photo && !broken ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img ref={check} src={photo} alt={name} onError={() => setBroken(true)} className="h-full w-full rounded-full object-cover ring-4 ring-black" />
+      ) : (
+        <span className="flex h-full w-full items-center justify-center rounded-full bg-neutral-900 text-2xl font-bold text-white ring-4 ring-black">{initials}</span>
+      )}
+    </span>
+  );
+}
+
+function Founders() {
+  return (
+    <section id="team" className="mx-auto max-w-5xl px-5 py-20">
+      <motion.div {...fadeUp} className="mx-auto mb-10 max-w-2xl text-center">
+        <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-[#ff8a3d]">Who made Velora</p>
+        <h2 className="mb-4 text-[32px] font-bold leading-[1.1] md:text-4xl">Two friends from 1337 who wanted a calmer way to meet people</h2>
+        <p className="text-[16px] text-white/60">It started as our Matcha project at 1337 Coding School. We kept going because we wanted an app we would actually use ourselves.</p>
+      </motion.div>
+      <div className="grid gap-5 md:grid-cols-2">
+        {FOUNDERS.map((f, n) => (
+          <motion.div key={f.name} {...fadeUp} transition={{ ...fadeUp.transition, delay: n * 0.1 }}
+            className="flex flex-col items-center gap-4 rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-7 text-center sm:flex-row sm:items-start sm:text-left">
+            <FounderPhoto photo={f.photo} initials={f.initials} name={f.name} />
+            <div>
+              <h3 className="text-xl font-bold">{f.name}</h3>
+              <p className="mb-2 text-[14px] font-medium text-[#ff8a3d]">{f.role}</p>
+              <p className="mb-4 text-[15px] leading-relaxed text-white/65">{f.note}</p>
+              <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
+                {f.links.map((l) => (
+                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer"
+                    className="rounded-full border border-white/15 px-3.5 py-1.5 text-[13px] text-white/80 hover:border-white/35 hover:text-white">{l.label}</a>
+                ))}
+              </div>
+            </div>
+          </motion.div>
         ))}
       </div>
     </section>
@@ -326,6 +402,7 @@ export default function Home() {
           <div className="hidden items-center gap-8 text-[14px] text-white/70 md:flex">
             <a href="#for-you" className="hover:text-white">Who it&apos;s for</a>
             <a href="#inside" className="hover:text-white">Inside the app</a>
+            <a href="#team" className="hover:text-white">Who we are</a>
             <a href="#faq" className="hover:text-white">Questions</a>
           </div>
           <div className="flex items-center gap-2">
@@ -438,6 +515,8 @@ export default function Home() {
         </motion.div>
       </section>
 
+      <Founders />
+
       <Faq />
 
       {/* Final call */}
@@ -458,7 +537,7 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-white/10 px-5 py-8 text-center text-[13px] text-white/45">
-        <p>Velora began as Matcha, a project at 1337 Coding School (42 network). <a href="https://github.com/aliBenhenia/velora-app" className="text-white/70 hover:text-white" target="_blank" rel="noreferrer">Source on GitHub</a></p>
+        <p>Made by Ali Benhenia and Nourdine. Velora began as Matcha, a project at 1337 Coding School (42 network). <a href="https://github.com/aliBenhenia/velora-app" className="text-white/70 hover:text-white" target="_blank" rel="noreferrer">Source on GitHub</a></p>
         <p className="mt-1">© 2026 Velora</p>
       </footer>
 
