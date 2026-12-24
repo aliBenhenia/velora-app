@@ -86,8 +86,8 @@ export default function ProfileHeader({
           editable={isCurrentUser}
         />
 
-        {/* Online Status Badge */}
-        <div className="absolute -bottom-2 -right-2 flex items-center gap-1.5 bg-black/60 backdrop-blur-sm px-2 py-1 rounded-full border border-white/20">
+        {/* Online Status Badge (not needed on your own profile) */}
+        {!isCurrentUser && <div className="absolute -bottom-2 -right-2 flex items-center gap-1.5 bg-black/60 backdrop-blur-sm px-2 py-1 rounded-full border border-white/20">
           <span
             className={`
               w-3 h-3 rounded-full 
@@ -100,7 +100,7 @@ export default function ProfileHeader({
           <span className="text-xs font-medium text-white">
             {onlineStatus === "online" ? "ONLINE" : "OFFLINE"}
           </span>
-        </div>
+        </div>}
       </div>
 
       {/* Last Seen (for other users when offline) */}

@@ -1,387 +1,479 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { Heart, Sparkles, Users, Shield, Zap, ArrowRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import LightPillar from '@/components/LightPillar';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ArrowRight, Check, ChevronDown, Heart, MapPin, Mic, Phone, Search, Shield, Sparkles, Video, X, Eye, Coffee, Clock, MessageCircle,
+} from 'lucide-react';
 import Logo from '@/components/Logo';
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2,
-      delayChildren: 0.3,
-    },
+/* ------------------------------------------------------------------ */
+/* Small building blocks                                               */
+/* ------------------------------------------------------------------ */
+
+const fadeUp = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-60px' },
+  transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+} as const;
+
+function CTA({ children = 'Create my free profile', big = false }: { children?: React.ReactNode; big?: boolean }) {
+  return (
+    <Link
+      href="/auth/registration"
+      className={`group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 font-semibold text-white shadow-[0_10px_40px_-10px_rgba(255,77,61,0.8)] transition hover:shadow-[0_14px_50px_-8px_rgba(255,120,40,0.9)] active:scale-[0.98] ${
+        big ? 'h-14 px-8 text-[17px]' : 'h-12 px-6 text-[15px]'
+      }`}
+    >
+      {children}
+      <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+    </Link>
+  );
+}
+
+/** A phone outline around a piece of the app. */
+function Phone_({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`relative rounded-[2.6rem] border border-white/10 bg-neutral-950 p-2.5 shadow-[0_40px_120px_-30px_rgba(255,90,40,0.45)] ${className}`}>
+      <div className="relative h-full w-full overflow-hidden rounded-[2.1rem] bg-black">
+        <div className="absolute left-1/2 top-2 z-20 h-5 w-24 -translate-x-1/2 rounded-full bg-black" />
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const PEOPLE = [
+  { name: 'Lina', age: 24, img: '/demo/lina.svg', km: 3, tags: ['#coffee', '#hiking', '#books'] },
+  { name: 'Adam', age: 27, img: '/demo/adam.svg', km: 6, tags: ['#football', '#cooking', '#travel'] },
+  { name: 'Salma', age: 25, img: '/demo/salma.svg', km: 2, tags: ['#music', '#art', '#beach'] },
+  { name: 'Hugo', age: 29, img: '/demo/hugo.svg', km: 9, tags: ['#cinema', '#gym', '#photo'] },
+];
+
+/** The discover screen, swiping by itself. */
+function SwipeDemo() {
+  const [i, setI] = useState(0);
+  const [dir, setDir] = useState<1 | -1>(1);
+  useEffect(() => {
+    const t = setInterval(() => {
+      setDir((d) => (d === 1 ? -1 : 1));
+      setI((n) => (n + 1) % PEOPLE.length);
+    }, 2600);
+    return () => clearInterval(t);
+  }, []);
+  const p = PEOPLE[i];
+  const next = PEOPLE[(i + 1) % PEOPLE.length];
+  return (
+    <div className="absolute inset-0 flex flex-col px-3 pb-4 pt-10">
+      <div className="mb-2 flex items-center justify-between px-1">
+        <span className="text-[15px] font-bold text-white">Discover</span>
+        <span className="flex items-center gap-1 text-[10px] text-white/50"><MapPin className="h-3 w-3" /> Near you</span>
+      </div>
+      <div className="relative flex-1">
+        <div className="absolute inset-0 scale-[0.95] overflow-hidden rounded-3xl opacity-60">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={next.img} alt="" className="h-full w-full object-cover" />
+        </div>
+        <AnimatePresence initial={false} custom={dir}>
+          <motion.div
+            key={p.name}
+            custom={dir}
+            className="absolute inset-0 overflow-hidden rounded-3xl"
+            initial={{ scale: 0.95, opacity: 0.6 }}
+            animate={{ scale: 1, opacity: 1, x: 0, rotate: 0 }}
+            exit={{ x: dir * 320, rotate: dir * 18, opacity: 0 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.img} alt={`Demo profile ${p.name}`} className="h-full w-full object-cover" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 pt-16">
+              <p className="text-[19px] font-bold text-white">{p.name}, {p.age}</p>
+              <p className="mb-2 flex items-center gap-1 text-[11px] text-white/70"><MapPin className="h-3 w-3" /> {p.km} km away</p>
+              <div className="flex flex-wrap gap-1">
+                {p.tags.map((t) => <span key={t} className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] text-white backdrop-blur">{t}</span>)}
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      <div className="mt-3 flex items-center justify-center gap-5">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80"><X className="h-5 w-5" /></span>
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-pink-500 text-white shadow-lg"><Heart className="h-6 w-6 fill-current" /></span>
+      </div>
+    </div>
+  );
+}
+
+function ChatDemo() {
+  return (
+    <div className="absolute inset-0 flex flex-col bg-[radial-gradient(circle_at_30%_20%,rgba(255,90,40,0.22),transparent_55%),radial-gradient(circle_at_80%_90%,rgba(255,150,30,0.15),transparent_50%)]">
+      <div className="flex items-center gap-2 border-b border-white/5 bg-black/40 px-3 pb-2 pt-9 backdrop-blur">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/demo/salma.svg" alt="" className="h-8 w-8 rounded-full object-cover" />
+        <div className="flex-1">
+          <p className="text-[12px] font-semibold text-white">Salma</p>
+          <p className="text-[9px] text-emerald-400">online</p>
+        </div>
+        <Video className="h-4 w-4 text-white/80" />
+        <Phone className="h-4 w-4 text-white/80" />
+      </div>
+      <div className="flex flex-1 flex-col justify-end gap-1.5 p-3 text-[11px]">
+        <span className="self-center rounded-full bg-white/10 px-2 py-0.5 text-[9px] text-white/60">You matched with Salma</span>
+        <span className="max-w-[78%] self-start rounded-2xl rounded-bl-md bg-neutral-800 px-3 py-1.5 text-white">Your playlist on your profile is too good 😄</span>
+        <span className="max-w-[78%] self-end rounded-2xl rounded-br-md bg-gradient-to-br from-purple-500 to-pink-500 px-3 py-1.5 text-white">Ha, finally someone noticed</span>
+        <span className="flex items-center gap-2 self-end rounded-2xl rounded-br-md bg-gradient-to-br from-purple-500 to-pink-500 px-3 py-2 text-white">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25">▶</span>
+          <span className="flex h-3 items-end gap-[2px]">{[5, 9, 6, 11, 7, 10, 4, 8, 12, 6, 9, 5].map((h, k) => <span key={k} className="w-[2px] rounded bg-white/80" style={{ height: h }} />)}</span>
+          <span className="text-[9px]">0:07</span>
+        </span>
+        <span className="max-w-[78%] self-start rounded-2xl rounded-bl-md bg-neutral-800 px-3 py-1.5 text-white">Coffee on Saturday? ☕</span>
+      </div>
+      <div className="flex items-center gap-2 p-2.5">
+        <span className="flex-1 rounded-full bg-white/10 px-3 py-2 text-[11px] text-white/40">Message</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-pink-500"><Mic className="h-4 w-4 text-white" /></span>
+      </div>
+    </div>
+  );
+}
+
+function CallDemo() {
+  return (
+    <div className="absolute inset-0">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/demo/adam.svg" alt="" className="h-full w-full object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/70" />
+      <div className="absolute inset-x-0 top-9 text-center">
+        <p className="text-[13px] font-semibold text-white">Adam</p>
+        <p className="text-[10px] text-white/70">4:12</p>
+      </div>
+      <div className="absolute right-3 top-16 h-24 w-16 overflow-hidden rounded-xl border border-white/20">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/demo/lina.svg" alt="" className="h-full w-full object-cover" />
+      </div>
+      <div className="absolute inset-x-0 bottom-5 flex justify-center gap-3">
+        {[Video, Mic].map((I, k) => <span key={k} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 backdrop-blur"><I className="h-4 w-4 text-white" /></span>)}
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-red-500"><Phone className="h-4 w-4 rotate-[135deg] text-white" /></span>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* "Which one are you?" — a reason for every kind of person            */
+/* ------------------------------------------------------------------ */
+
+const TYPES = [
+  {
+    key: 'shy',
+    label: 'A bit shy',
+    emoji: '🙈',
+    title: 'Nobody can message you out of nowhere.',
+    body: 'Only people you both liked can talk. Not sure what to write? Send a voice note, or just an emoji, and let the conversation start small.',
+    points: ['Messages only after a match', 'Voice notes when typing feels awkward', 'Block or report in one tap'],
   },
-};
+  {
+    key: 'busy',
+    label: 'Always busy',
+    emoji: '⏱️',
+    title: 'Five minutes a day is enough.',
+    body: 'Set your age range and distance once. Velora shows the people who fit, closest first, so you are not scrolling for an hour.',
+    points: ['Filters for age, distance and interests', 'People near you come first', 'Notifications when someone likes you'],
+  },
+  {
+    key: 'serious',
+    label: 'Looking for something real',
+    emoji: '💛',
+    title: 'Profiles you can actually read.',
+    body: 'Photos, a short bio and the things people care about. You know what you have in common before you say hi.',
+    points: ['Shared interests shown up front', 'See who viewed your profile', 'Video call before you meet in person'],
+  },
+  {
+    key: 'new',
+    label: 'New in town',
+    emoji: '📍',
+    title: 'Find people who already know the good spots.',
+    body: 'Moved for work or school? See who is around you and start with a coffee. Your exact location is never shown, only the distance.',
+    points: ['Only the distance is shown', 'See how far each person is', 'Change your location any time'],
+  },
+  {
+    key: 'talker',
+    label: 'Love a good talk',
+    emoji: '💬',
+    title: 'Chat, voice and video in one place.',
+    body: 'No need to give your number to anyone. Text, voice notes, voice calls and video calls all happen inside Velora, and you can hang up any time.',
+    points: ['Voice and video calls built in', 'Your number stays private', 'Pick your own chat wallpaper'],
+  },
+] as const;
+
+function WhoAreYou() {
+  const [k, setK] = useState(0);
+  const t = TYPES[k];
+  return (
+    <section id="for-you" className="mx-auto max-w-6xl px-5 py-20 md:py-28">
+      <motion.div {...fadeUp} className="mx-auto mb-10 max-w-2xl text-center">
+        <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-[#ff8a3d]">Made for you, whoever you are</p>
+        <h2 className="text-[34px] font-bold leading-[1.1] text-white md:text-5xl">Which one sounds like you?</h2>
+      </motion.div>
+
+      <div className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:flex-wrap md:justify-center md:px-0">
+        {TYPES.map((x, n) => (
+          <button
+            key={x.key}
+            onClick={() => setK(n)}
+            className={`shrink-0 rounded-full border px-4 py-2.5 text-[14px] font-medium transition ${
+              n === k ? 'border-transparent bg-white text-black' : 'border-white/15 text-white/75 hover:border-white/30 hover:text-white'
+            }`}
+          >
+            <span className="mr-1.5">{x.emoji}</span>{x.label}
+          </button>
+        ))}
+      </div>
+
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={t.key}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.3 }}
+          className="mx-auto grid max-w-4xl items-center gap-8 rounded-[2rem] border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-7 md:grid-cols-[1.2fr_1fr] md:p-10"
+        >
+          <div>
+            <h3 className="mb-3 text-2xl font-bold leading-snug text-white md:text-3xl">{t.title}</h3>
+            <p className="mb-6 text-[16px] leading-relaxed text-white/65">{t.body}</p>
+            <CTA>Try it free</CTA>
+          </div>
+          <ul className="space-y-3">
+            {t.points.map((p) => (
+              <li key={p} className="flex items-start gap-3 rounded-2xl bg-black/40 p-4 text-[15px] text-white/85">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-pink-500"><Check className="h-3 w-3 text-white" /></span>
+                {p}
+              </li>
+            ))}
+          </ul>
+        </motion.div>
+      </AnimatePresence>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+const FAQ = [
+  { q: 'Is it really free?', a: 'Yes. Likes, chat, voice notes, voice and video calls are all free. There is no paid plan and nothing hidden behind one.' },
+  { q: 'Who can send me messages?', a: 'Only people you matched with, which means you both liked each other. If someone bothers you, block or report them from their profile or the chat.' },
+  { q: 'Can people see where I live?', a: 'No. Others only see roughly how far away you are, never your address or exact position.' },
+  { q: 'Do I need to share my phone number?', a: 'No. You sign up with just your email, and calls happen inside Velora.' },
+  { q: 'Who made Velora?', a: 'Velora started as Matcha, a project at 1337 Coding School (part of the 42 network), and grew into a full app. The profiles in the pictures on this page are drawings, not real people.' },
+];
+
+function Faq() {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <section id="faq" className="mx-auto max-w-3xl px-5 py-20">
+      <motion.h2 {...fadeUp} className="mb-8 text-center text-[32px] font-bold text-white md:text-4xl">Questions people ask first</motion.h2>
+      <div className="divide-y divide-white/10 rounded-3xl border border-white/10 bg-white/[0.03]">
+        {FAQ.map((f, n) => (
+          <div key={f.q}>
+            <button onClick={() => setOpen(open === n ? null : n)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-[16px] font-semibold text-white">
+              {f.q}
+              <ChevronDown className={`h-5 w-5 shrink-0 text-white/50 transition ${open === n ? 'rotate-180' : ''}`} />
+            </button>
+            <AnimatePresence initial={false}>
+              {open === n && (
+                <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden px-6 text-[15px] leading-relaxed text-white/65">
+                  <span className="block pb-5">{f.a}</span>
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 
 export default function Home() {
+  const [scrolled, setScrolled] = useState(false);
+  const [showBar, setShowBar] = useState(false);
+  useEffect(() => {
+    const on = () => {
+      setScrolled(window.scrollY > 10);
+      setShowBar(window.scrollY > 640 && window.innerHeight + window.scrollY < document.documentElement.scrollHeight - 260);
+    };
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+
   return (
-    <div className="min-h-screen relative overflow-hidden no-scrollbar">
-      <LightPillar />
+    <div className="relative min-h-screen overflow-x-hidden bg-black text-white">
+      {/* warm glow */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[900px] bg-[radial-gradient(ellipse_70%_50%_at_70%_10%,rgba(255,77,61,0.28),transparent),radial-gradient(ellipse_50%_40%_at_10%_30%,rgba(255,143,26,0.14),transparent)]" />
 
-      {/* Navigation */}
-      <motion.nav
-        className="relative z-50 flex items-center justify-between px-6 md:px-12 py-6"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-      >
-        <Link
-          href="/"
-          className="flex items-center gap-2 z-10"
-        >
-          <div className="w-8 h-8  flex items-center justify-center">
-            <Logo width={32} height={32} color="white" />
+      {/* Nav */}
+      <nav className={`fixed inset-x-0 top-0 z-50 transition ${scrolled ? 'border-b border-white/10 bg-black/70 backdrop-blur-xl' : ''}`}>
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+          <Link href="/" className="flex items-center gap-2">
+            <Logo width={28} height={28} color="white" />
+            <span className="text-[19px] font-bold">Velora</span>
+          </Link>
+          <div className="hidden items-center gap-8 text-[14px] text-white/70 md:flex">
+            <a href="#for-you" className="hover:text-white">Who it&apos;s for</a>
+            <a href="#inside" className="hover:text-white">Inside the app</a>
+            <a href="#faq" className="hover:text-white">Questions</a>
           </div>
-          <span className="text-xl font-bold text-white">Velora</span>
-        </Link>
-
-        <div className="hidden md:flex items-center gap-8">
-          <motion.a
-            href="#features"
-            className="text-white/80 hover:text-white transition"
-            whileHover={{ scale: 1.05 }}
-          >
-            Features
-          </motion.a>
-          <motion.a
-            href="#how-it-works"
-            className="text-white/80 hover:text-white transition"
-            whileHover={{ scale: 1.05 }}
-          >
-            How it Works
-          </motion.a>
+          <div className="flex items-center gap-2">
+            <Link href="/auth/login" className="h-10 rounded-full px-4 text-[14px] font-medium leading-10 text-white/80 hover:text-white">Log in</Link>
+            <Link href="/auth/registration" className="h-10 rounded-full bg-white px-4 text-[14px] font-semibold leading-10 text-black hover:bg-white/90">Join free</Link>
+          </div>
         </div>
+      </nav>
 
-        <div className="flex items-center gap-4">
-          <Link href="/auth/login">
-            <motion.button
-              className="text-white/80 hover:text-white transition"
-              whileHover={{ scale: 1.05 }}
-            >
-              Log in
-            </motion.button>
-          </Link>
-          <Link href="/auth/registration">
-            <motion.button
-              className="px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full font-semibold hover:shadow-lg hover:shadow-purple-500/50 transition"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              Sign up
-            </motion.button>
-          </Link>
-        </div>
-      </motion.nav>
-
-      {/* Hero Section */}
-      <motion.section
-        className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 py-20 md:py-32"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          {/* Left Content */}
-          <motion.div className="space-y-8">
-            <motion.h1 className="text-5xl md:text-6xl font-bold text-white leading-tight">
-              Meet someone{' '}
-              <span className="bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">
-                worth talking to
-              </span>
-            </motion.h1>
-
-            <motion.p className="text-xl text-white/80 leading-relaxed">
-              Velora shows you people near you who like the same things you do.
-              Like each other, and you can chat, send a voice note, or just call.
-              No swiping marathon, no paywall.
-            </motion.p>
-
-            <motion.div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
-              <Link href="/auth/registration">
-                <motion.button
-                  className="w-full md:w-auto px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full font-semibold flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-purple-500/50 transition"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  Create my profile <ArrowRight className="w-5 h-5" />
-                </motion.button>
-              </Link>
-              <motion.button
-                className="px-8 py-4 border-2 border-white/30 text-white rounded-full font-semibold hover:bg-white/10 transition backdrop-blur-sm"
-                whileHover={{
-                  scale: 1.05,
-                  backgroundColor: 'rgba(255,255,255,0.1)',
-                }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => {
-                  const section = document.getElementById('how-it-works');
-                  section?.scrollIntoView({ behavior: 'smooth' });
-                }}
-              >
-                See how it works
-              </motion.button>
-            </motion.div>
-
-            {/* Stats */}
-            <motion.div className="grid grid-cols-3 gap-6 pt-8">
-              {[
-                { number: 'Chat', label: 'Text, voice, calls' },
-                { number: '100 km', label: 'Around you' },
-                { number: 'Free', label: 'Nothing locked' },
-              ].map((stat, i) => (
-                <motion.div
-                  key={i}
-                  className="text-center"
-                  whileHover={{ scale: 1.05 }}
-                >
-                  <div className="text-2xl md:text-3xl font-bold text-transparent bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text">
-                    {stat.number}
-                  </div>
-                  <div className="text-sm text-white/60">{stat.label}</div>
-                </motion.div>
-              ))}
-            </motion.div>
+      {/* Hero */}
+      <header className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-28 md:grid-cols-[1.1fr_0.9fr] md:pb-24 md:pt-36">
+        <div>
+          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
+            className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[13px] text-white/75">
+            <Sparkles className="h-3.5 w-3.5 text-[#ff8a3d]" /> Free. No paywall, no tricks.
+          </motion.p>
+          <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.05 }}
+            className="mb-5 text-[44px] font-bold leading-[1.02] tracking-tight sm:text-6xl md:text-[68px]">
+            Less swiping.<br />
+            <span className="bg-gradient-to-r from-[#ff4d3d] to-[#ff8f1a] bg-clip-text text-transparent">More talking.</span>
+          </motion.h1>
+          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.12 }}
+            className="mb-8 max-w-lg text-[18px] leading-relaxed text-white/70">
+            Meet people near you who like what you like. When it&apos;s mutual, say hi by text, a voice note, or a quick video call. No number swapping needed.
+          </motion.p>
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
+            className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <CTA big />
+            <a href="#inside" className="inline-flex h-14 items-center justify-center rounded-full border border-white/15 px-7 text-[16px] font-medium text-white/85 hover:border-white/30 hover:text-white">
+              See the app first
+            </a>
           </motion.div>
+          <motion.ul initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }}
+            className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-white/60">
+            {['Takes 2 minutes', 'Only matches can message you', 'Works on any phone'].map((x) => (
+              <li key={x} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-[#ff8a3d]" />{x}</li>
+            ))}
+          </motion.ul>
+        </div>
 
-          {/* Right Visual */}
-          <motion.div className="relative h-96 md:h-full">
-            <motion.div
-              className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-3xl backdrop-blur-xl border border-white/20 overflow-hidden"
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 4, repeat: Number.POSITIVE_INFINITY }}
-            >
-              <video
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="absolute inset-0 w-full h-full object-cover"
-              >
-                <source src="/landing-page-video.mp4" type="video/mp4" />
-              </video>
-              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-pink-400/40 to-purple-400/40">
-                <motion.div
-                  className="text-center"
-                  animate={{ scale: [1, 1.05, 1] }}
-                  transition={{ duration: 3, repeat: Number.POSITIVE_INFINITY }}
-                >
-                  <Sparkles className="w-24 h-24 text-pink-400 mx-auto mb-4" />
-                  <p className="text-white text-lg font-semibold">
-                    Say hi first. It works.
-                  </p>
-                </motion.div>
+        <motion.div initial={{ opacity: 0, y: 30, rotate: 2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ duration: 0.8, delay: 0.15 }}
+          className="relative mx-auto w-[280px] sm:w-[300px]">
+          <Phone_ className="h-[560px] sm:h-[600px]"><SwipeDemo /></Phone_>
+          <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -left-14 top-24 hidden items-center gap-2 rounded-2xl border border-white/10 bg-neutral-900/90 px-3 py-2.5 text-[13px] shadow-xl backdrop-blur sm:flex">
+            <Heart className="h-4 w-4 fill-[#ff4d3d] text-[#ff4d3d]" /> It&apos;s a match!
+          </motion.div>
+          <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -right-12 bottom-32 hidden items-center gap-2 rounded-2xl border border-white/10 bg-neutral-900/90 px-3 py-2.5 text-[13px] shadow-xl backdrop-blur sm:flex">
+            <Mic className="h-4 w-4 text-[#ff8a3d]" /> Voice note · 0:07
+          </motion.div>
+        </motion.div>
+      </header>
+
+      {/* The honest pitch */}
+      <section className="border-y border-white/10 bg-white/[0.02]">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-14 md:grid-cols-3">
+          {[
+            { i: Coffee, t: 'Real conversations', d: 'Matches are people you both chose. That makes the first message a lot easier.' },
+            { i: Shield, t: 'You stay in control', d: 'Decide who can reach you. Block, report or unmatch whenever you want.' },
+            { i: Clock, t: 'Respects your time', d: 'Filters do the sorting, so a few minutes a day is plenty.' },
+          ].map(({ i: I, t, d }) => (
+            <motion.div key={t} {...fadeUp} className="flex gap-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 text-[#ff8a3d]"><I className="h-5 w-5" /></span>
+              <div>
+                <h3 className="mb-1 text-[17px] font-semibold">{t}</h3>
+                <p className="text-[15px] leading-relaxed text-white/60">{d}</p>
               </div>
             </motion.div>
-          </motion.div>
-        </div>
-      </motion.section>
-
-      {/* Features Section */}
-      <motion.section
-        id="features"
-        className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 py-20"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true }}
-      >
-        <motion.h2
-          className="text-4xl md:text-5xl font-bold text-white text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          What makes it different
-        </motion.h2>
-
-        <div className="grid md:grid-cols-3 gap-8">
-          {[
-            {
-              icon: Shield,
-              title: 'Only matches can message you',
-              description:
-                'Nobody can write to you unless you both liked each other. Block or report anyone in one tap.',
-            },
-            {
-              icon: Users,
-              title: 'Matches that make sense',
-              description:
-                'Suggestions are sorted by distance, shared interests and how active people are. Filters do the rest.',
-            },
-            {
-              icon: Zap,
-              title: 'Talk the way you like',
-              description:
-                'Messages arrive instantly. Send emojis, a voice note when typing feels slow, or start a voice call.',
-            },
-          ].map((feature, i) => (
-            <motion.div
-              key={i}
-              className="p-8 bg-white/10 backdrop-blur-lg rounded-2xl border border-white/20 hover:border-white/40 transition group"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: i * 0.2 }}
-              viewport={{ once: true }}
-              whileHover={{ y: -5, backgroundColor: 'rgba(255,255,255,0.15)' }}
-            >
-              <motion.div
-                className="w-12 h-12 bg-gradient-to-br from-pink-400 to-purple-500 rounded-lg flex items-center justify-center mb-4 group-hover:scale-110 transition"
-                whileHover={{ rotate: 10 }}
-              >
-                <feature.icon className="w-6 h-6 text-white" />
-              </motion.div>
-              <h3 className="text-xl font-semibold text-white mb-2">
-                {feature.title}
-              </h3>
-              <p className="text-white/70">{feature.description}</p>
-            </motion.div>
           ))}
         </div>
-      </motion.section>
+      </section>
 
-      {/* How it Works Section */}
-      <motion.section
-        id="how-it-works"
-        className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 py-20"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true }}
-      >
-        <motion.h2
-          className="text-4xl md:text-5xl font-bold text-white text-center mb-16"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          Four steps, then it's up to you
-        </motion.h2>
+      <WhoAreYou />
 
-        <div className="grid md:grid-cols-4 gap-6 relative">
-          {/* Connection line */}
-          <div className="hidden md:block absolute top-24 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 opacity-30" />
-
-          {[
-            {
-              step: 1,
-              title: 'Sign up',
-              description:
-                'Email or Google. Takes about a minute.',
-              icon: Users,
-            },
-            {
-              step: 2,
-              title: 'Show who you are',
-              description:
-                'A few photos, a short bio, and the things you actually care about.',
-              icon: Sparkles,
-            },
-            {
-              step: 3,
-              title: 'Like someone',
-              description:
-                'Browse people near you. If they like you back, it is a match.',
-              icon: Heart,
-            },
-            {
-              step: 4,
-              title: 'Talk',
-              description:
-                'Chat, send a voice note, or call. The rest is up to you two.',
-              icon: Users,
-            },
-          ].map((item, i) => (
-            <motion.div
-              key={i}
-              className="relative"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: i * 0.15 }}
-              viewport={{ once: true }}
-            >
-              <motion.div
-                className="p-8 bg-white/10 backdrop-blur-lg rounded-2xl border border-white/20 hover:border-white/40 transition text-center h-full flex flex-col items-center justify-center group"
-                whileHover={{
-                  y: -5,
-                  backgroundColor: 'rgba(255,255,255,0.15)',
-                }}
-              >
-                <motion.div
-                  className="w-16 h-16 bg-gradient-to-br from-pink-400 to-purple-500 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition"
-                  whileHover={{ rotate: 360 }}
-                  transition={{ duration: 0.6 }}
-                >
-                  <span className="text-2xl font-bold text-white">
-                    {item.step}
-                  </span>
-                </motion.div>
-                <h3 className="text-xl font-semibold text-white mb-2">
-                  {item.title}
-                </h3>
-                <p className="text-white/70 text-sm">{item.description}</p>
-              </motion.div>
-            </motion.div>
-          ))}
-        </div>
-      </motion.section>
-
-      {/* CTA Section */}
-      <motion.section
-        className="relative z-10 max-w-4xl mx-auto px-6 md:px-12 py-20 text-center"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true }}
-      >
-        <motion.div
-          className="p-12 bg-gradient-to-r from-purple-500/20 to-pink-500/20 backdrop-blur-xl rounded-3xl border border-white/20"
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-        >
-          <h2 className="text-4xl font-bold text-white mb-4">
-            Your next good conversation is one profile away
-          </h2>
-          <p className="text-white/80 text-lg mb-8">
-            Make a profile in two minutes. Test accounts are marked, so you always know who is real.
-          </p>
-          <Link href="/auth/registration">
-            <motion.button
-              className="px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full font-semibold hover:shadow-lg hover:shadow-purple-500/50 transition"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              Create my profile
-            </motion.button>
-          </Link>
+      {/* Inside the app */}
+      <section id="inside" className="relative mx-auto max-w-6xl px-5 py-20 md:py-28">
+        <motion.div {...fadeUp} className="mx-auto mb-14 max-w-2xl text-center">
+          <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-[#ff8a3d]">Inside the app</p>
+          <h2 className="mb-4 text-[34px] font-bold leading-[1.1] md:text-5xl">From &ldquo;hi&rdquo; to &ldquo;see you Saturday&rdquo;</h2>
+          <p className="text-[17px] text-white/60">Everything you need to get to know someone, in one app.</p>
         </motion.div>
-      </motion.section>
 
-      {/* Footer */}
-      <motion.footer
-        className="relative z-10 border-t border-white/10 mt-20 py-12 px-6 md:px-12"
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true }}
-      >
-        <div className="text-center text-white/60 space-y-2">
-          <p>
-            Velora is a student project from 1337 Coding School.{' '}
-            <a href="https://github.com/aliBenhenia/velora-app" className="text-white hover:text-purple-300 transition">
-              Source code on GitHub
-            </a>
-          </p>
-          <p>&copy; 2026 Velora</p>
+        <div className="grid gap-12 md:grid-cols-3 md:gap-8">
+          {[
+            { el: <SwipeDemo />, icon: Search, t: '1. Find people', d: 'Swipe through people near you, or search by age, distance and interests.' },
+            { el: <ChatDemo />, icon: MessageCircle, t: '2. Talk', d: 'Text, emojis and voice notes. Set a chat wallpaper, even your own photo.' },
+            { el: <CallDemo />, icon: Video, t: '3. Call before you meet', d: 'A quick video call tells you more than a hundred messages.' },
+          ].map(({ el, icon: I, t, d }, n) => (
+            <motion.div key={t} {...fadeUp} transition={{ ...fadeUp.transition, delay: n * 0.1 }} className="flex flex-col items-center text-center">
+              <Phone_ className="mb-7 h-[440px] w-[230px]">{el}</Phone_>
+              <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-[#ff8a3d]"><I className="h-5 w-5" /></span>
+              <h3 className="mb-2 text-xl font-semibold">{t}</h3>
+              <p className="max-w-xs text-[15px] leading-relaxed text-white/60">{d}</p>
+            </motion.div>
+          ))}
         </div>
-      </motion.footer>
+
+        <motion.div {...fadeUp} className="mt-16 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { i: Eye, t: 'See who viewed you' },
+            { i: Heart, t: 'See who liked you' },
+            { i: Phone, t: 'Voice and video calls' },
+            { i: MapPin, t: 'Distance only, never your address' },
+          ].map(({ i: I, t }) => (
+            <div key={t} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-4 text-[15px] text-white/80">
+              <I className="h-5 w-5 shrink-0 text-[#ff8a3d]" /> {t}
+            </div>
+          ))}
+        </motion.div>
+      </section>
+
+      <Faq />
+
+      {/* Final call */}
+      <section className="px-5 pb-24 pt-6">
+        <motion.div {...fadeUp}
+          className="relative mx-auto max-w-4xl overflow-hidden rounded-[2.2rem] bg-gradient-to-br from-[#ff4d3d] to-[#ff8f1a] px-7 py-14 text-center md:py-20">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/15 blur-3xl" />
+          <h2 className="relative mb-4 text-[34px] font-bold leading-[1.1] text-white md:text-5xl">Someone near you<br className="hidden sm:block" /> likes the same things.</h2>
+          <p className="relative mx-auto mb-8 max-w-md text-[17px] text-white/90">Make your profile, add a few photos, and say hi. It&apos;s free, and it takes about two minutes.</p>
+          <Link href="/auth/registration"
+            className="relative inline-flex h-14 items-center gap-2 rounded-full bg-black px-8 text-[17px] font-semibold text-white transition hover:bg-neutral-900 active:scale-[0.98]">
+            Create my free profile <ArrowRight className="h-4 w-4" />
+          </Link>
+          <p className="relative mt-4 text-[14px] text-white/85">
+            Already a member? <Link href="/auth/login" className="font-semibold underline underline-offset-4">Log in</Link>
+          </p>
+        </motion.div>
+      </section>
+
+      <footer className="border-t border-white/10 px-5 py-8 text-center text-[13px] text-white/45">
+        <p>Velora began as Matcha, a project at 1337 Coding School (42 network). <a href="https://github.com/aliBenhenia/velora-app" className="text-white/70 hover:text-white" target="_blank" rel="noreferrer">Source on GitHub</a></p>
+        <p className="mt-1">© 2026 Velora</p>
+      </footer>
+
+      {/* Sticky join bar on phones */}
+      <AnimatePresence>
+        {showBar && (
+          <motion.div initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }}
+            className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-black/85 px-4 pt-3 backdrop-blur-xl md:hidden"
+            style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
+            <Link href="/auth/registration" className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-[16px] font-semibold text-white">
+              Create my free profile <ArrowRight className="h-4 w-4" />
+            </Link>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

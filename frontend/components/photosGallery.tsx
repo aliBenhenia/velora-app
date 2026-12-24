@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Camera, Plus, Trash2, AlertCircle, RotateCw, ZoomIn, Crop, Download } from "lucide-react";
-import Image from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, ChevronRight, Loader2, Plus, Star, Trash2, X, ImagePlus } from "lucide-react";
+import { toast } from "sonner";
 import { useGlobal } from "@/contexts/globalcontext";
 import api from "@/lib/api";
-import AvatarEditor from 'react-avatar-editor';
 import { getImageUrl } from "@/lib/utils";
+import PhotoEditor from "@/components/photo/PhotoEditor";
 
 interface Photo {
   id: string | number;
@@ -21,690 +22,257 @@ interface PhotosGalleryProps {
   editable?: boolean;
 }
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024; // photos are made smaller before they are sent
-const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+const MAX_PHOTOS = 5;
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
+const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
-const validateFile = (file: File): string | null => {
-  const ext = '.' + file.name.toLowerCase().split('.').pop();
-  if (!ALLOWED_MIME_TYPES.includes(file.type) || !ALLOWED_EXTENSIONS.includes(ext)) {
-    return 'Invalid file format. Allowed: jpg, jpeg, png, webp, gif';
-  }
-  if (file.size > MAX_FILE_SIZE) {
-    return 'File too large. Maximum size is 20MB';
-  }
-  return null;
-};
+function errorText(err: unknown, fallback: string) {
+  const e = err as { response?: { data?: { error?: string } } };
+  return e?.response?.data?.error || fallback;
+}
 
-export default function PhotosGallery({
-  photos,
-  backendUrl,
-  editable = true,
-}: PhotosGalleryProps) {
+export default function PhotosGallery({ photos, editable = true }: PhotosGalleryProps) {
   const { fetchProfile } = useGlobal();
-  const [uploading, setUploading] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | number | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  
-  // Image Editor States
-  const [editingImage, setEditingImage] = useState<File | null>(null);
-  const [editorScale, setEditorScale] = useState<number>(1.2);
-  const [editorRotation, setEditorRotation] = useState<number>(0);
-  const [editorBrightness, setEditorBrightness] = useState<number>(100);
-  const [editorContrast, setEditorContrast] = useState<number>(100);
-  
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const dropAreaRef = useRef<HTMLDivElement>(null);
-  const editorRef = useRef<AvatarEditor>(null);
-  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
+  const [editing, setEditing] = useState<File | null>(null);
+  const [busyId, setBusyId] = useState<string | number | null>(null);
+  const [menuFor, setMenuFor] = useState<Photo | null>(null);
+  const [viewer, setViewer] = useState<number | null>(null);
+  const input = useRef<HTMLInputElement>(null);
 
-  // ----------------------------
-  // Update preview with filters
-  // ----------------------------
+  // Main photo first, then the rest in the order they were added.
+  const list = [...photos].sort((a, b) => Number(!!b.is_profile_picture) - Number(!!a.is_profile_picture));
+  const canAdd = editable && list.length < MAX_PHOTOS;
 
-  useEffect(() => {
-    if (!editorRef.current || !previewCanvasRef.current || !editingImage) return;
-
-    const canvas = editorRef.current.getImageScaledToCanvas();
-    const previewCtx = previewCanvasRef.current.getContext('2d');
-    
-    if (!previewCtx) return;
-
-    // Set canvas dimensions
-    previewCanvasRef.current.width = canvas.width;
-    previewCanvasRef.current.height = canvas.height;
-    
-    // Apply filters and draw
-    previewCtx.filter = `brightness(${editorBrightness}%) contrast(${editorContrast}%)`;
-    previewCtx.drawImage(canvas, 0, 0, canvas.width, canvas.height);
-  }, [editingImage, editorBrightness, editorContrast, editorScale, editorRotation]);
-
-  // ----------------------------
-  // Handle edited image upload
-  // ----------------------------
-  const handleUploadEditedImage = useCallback(async () => {
-    if (!editorRef.current || !editingImage) return;
-
-    setUploading(true);
-    setError(null);
-
-    try {
-      // Get the canvas from editor
-      const canvas = editorRef.current.getImageScaledToCanvas();
-      
-      // Create a new canvas to apply filters
-      const filteredCanvas = document.createElement('canvas');
-      const ctx = filteredCanvas.getContext('2d');
-      
-      if (!ctx) {
-        throw new Error("Could not get canvas context");
-      }
-
-      // Set canvas dimensions
-      filteredCanvas.width = canvas.width;
-      filteredCanvas.height = canvas.height;
-
-      // Apply filters to context before drawing
-      ctx.filter = `brightness(${editorBrightness}%) contrast(${editorContrast}%)`;
-      
-      // Draw the image with filters applied
-      ctx.drawImage(canvas, 0, 0, canvas.width, canvas.height);
-
-      // Convert to blob with filters baked in
-      const blob = await new Promise<Blob | null>((resolve) => filteredCanvas.toBlob(resolve, editingImage.type));
-      if (!blob) throw new Error("Failed to process image");
-
-      // The browser may have used another format than the one asked for (GIF becomes PNG).
-      const editedFile = new File([blob], `photo.${blob.type.split("/")[1]}`, { type: blob.type });
-
-      const formData = new FormData();
-      formData.append("galleryPicture", editedFile);
-      await api.post("/profile/add-gallery-picture", formData);
-      await fetchProfile();
-      resetEditor();
-
-    } catch (err: unknown) {
-      let message = "Failed to upload photo";
-      
-      if (typeof err === "object" && err !== null && "response" in err) {
-        const errWithResponse = err as { response?: { status?: number; data?: { error?: string } } };
-        if (errWithResponse.response?.status === 400) {
-          message = errWithResponse.response.data?.error || message;
-        } else if (!errWithResponse.response) {
-          message = "Network error. Please check your connection.";
-        }
-      } else if (err instanceof Error) {
-        message = err.message;
-      }
-      
-      setError(message);
-      setTimeout(() => setError(null), 5000);
-    } finally {
-      setUploading(false);
-    }
-  }, [editingImage, editorBrightness, editorContrast, fetchProfile]);
-
-  // ----------------------------
-  // Reset editor to default state
-  // ----------------------------
-  const resetEditor = () => {
-    setEditorScale(1.2);
-    setEditorRotation(0);
-    setEditorBrightness(100);
-    setEditorContrast(100);
-    setEditingImage(null);
+  const pick = (f?: File) => {
+    if (!f) return;
+    if (!ALLOWED.includes(f.type)) return toast("Pick a JPG, PNG, WEBP or GIF photo.");
+    if (f.size > MAX_FILE_SIZE) return toast("That photo is over 20 MB. Try a smaller one.");
+    setEditing(f);
   };
 
-  // ----------------------------
-  // Handle file selection (start editing)
-  // ----------------------------
-  const handleFileSelect = useCallback(async (file: File) => {
-    const validationError = validateFile(file);
-    if (validationError) {
-      setError(validationError);
-      setTimeout(() => setError(null), 5000);
-      return;
-    }
-
-    setEditingImage(file);
-    setIsDragging(false);
-  }, []);
-
-  // ----------------------------
-  // Delete gallery photo
-  // ----------------------------
-  // Delete gallery photo
-  // ----------------------------
-  const handleDeletePhoto = useCallback(async (photoId: string | number) => {
-    setDeletingId(photoId);
-    setError(null);
-
+  const upload = useCallback(async (file: File) => {
+    const form = new FormData();
+    form.append("galleryPicture", file);
     try {
-      await api.delete(`/profile/delete-gallery-picture/${photoId}`);
+      await api.post("/profile/add-gallery-picture", form);
       await fetchProfile();
-    } catch (err: unknown) {
-      let message = "Failed to delete photo";
-    
-      if (err instanceof Error) {
-        message = err.message || message;
-      } else if (typeof err === "object" && err !== null && "response" in err) {
-        // @ts-expect-error: axios error type
-        message = err.response?.data?.error || message;
-      }
-    
-      setError(message);
-      setTimeout(() => setError(null), 5000);
-    } finally {
-      setDeletingId(null);
+      setEditing(null);
+      toast("Photo added");
+    } catch (err) {
+      toast(errorText(err, "That photo couldn't be added. Try again."));
     }
   }, [fetchProfile]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) handleFileSelect(file);
-  };
-
-  // Drag event handlers
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!uploading) setIsDragging(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.currentTarget.contains(e.relatedTarget as Node)) return;
-    setIsDragging(false);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsDragging(false);
-
-    const files = e.dataTransfer.files;
-    if (files && files.length > 0) {
-      const file = files[0];
-      handleFileSelect(file);
+  const makeMain = async (p: Photo) => {
+    setMenuFor(null);
+    setBusyId(p.id);
+    try {
+      await api.put(`/profile/set-profile-picture/${p.id}`);
+      await fetchProfile();
+      toast("Main photo updated");
+    } catch (err) {
+      toast(errorText(err, "Couldn't change your main photo."));
+    } finally {
+      setBusyId(null);
     }
   };
 
-  // Quick edit actions
-  const quickActions = [
-    { 
-      label: "Rotate", 
-      icon: RotateCw, 
-      action: () => setEditorRotation(prev => (prev + 90) % 360) 
-    },
-    { 
-      label: "Zoom In", 
-      icon: ZoomIn, 
-      action: () => setEditorScale(prev => Math.min(prev + 0.2, 3)) 
-    },
-    { 
-      label: "Zoom Out", 
-      icon: ZoomIn, 
-      action: () => setEditorScale(prev => Math.max(prev - 0.2, 1)),
-      rotate: true 
-    },
-    { 
-      label: "Reset", 
-      icon: Crop, 
-      action: () => {
-        setEditorScale(1.2);
-        setEditorRotation(0);
-        setEditorBrightness(100);
-        setEditorContrast(100);
-      }
-    },
-  ];
-
-  // Auto-fit grid
-  const getGridCols = () => {
-    if (photos.length >= 6) return "grid-cols-2 sm:grid-cols-3 md:grid-cols-4";
-    if (photos.length >= 4) return "grid-cols-2 md:grid-cols-3";
-    return "grid-cols-2";
+  const remove = async (p: Photo) => {
+    setMenuFor(null);
+    setBusyId(p.id);
+    try {
+      if (p.is_profile_picture) await api.delete("/profile/delete-profile-picture");
+      else await api.delete(`/profile/delete-gallery-picture/${p.id}`);
+      await fetchProfile();
+      toast("Photo removed");
+    } catch (err) {
+      toast(errorText(err, "Couldn't remove that photo."));
+    } finally {
+      setBusyId(null);
+    }
   };
 
-  useEffect(() => {
-    const dropArea = dropAreaRef.current;
-    if (!dropArea) return;
-
-    const preventDefaults = (e: Event) => {
-      e.preventDefault();
-      e.stopPropagation();
-    };
-
-    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-      document.addEventListener(eventName, preventDefaults, false);
-    });
-
-    return () => {
-      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-        document.removeEventListener(eventName, preventDefaults, false);
-      });
-    };
-  }, []);
-
   return (
-    <>
-      {/* Image Editor Modal */}
-      <AnimatePresence>
-        {editingImage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-          >
+    <div className="space-y-3">
+      <div className="flex items-baseline justify-between">
+        <h3 className="text-[15px] font-semibold text-white">Photos</h3>
+        {editable && <span className="text-[12px] text-white/45">{list.length} of {MAX_PHOTOS}</span>}
+      </div>
+
+      {list.length === 0 && !editable ? (
+        <p className="text-sm text-white/50 py-6 text-center">No photos yet.</p>
+      ) : (
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          {list.map((p, i) => (
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-gray-900 rounded-2xl p-6 max-w-4xl w-full max-h-[90vh] overflow-y-auto"
-            >
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-bold text-white">Edit Image</h3>
-                <button
-                  onClick={() => setEditingImage(null)}
-                  className="text-gray-400 hover:text-white transition-colors p-2"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-6">
-                {/* Editor Section */}
-                <div className="space-y-4">
-                  {/* Preview with filters */}
-                  <div className="bg-black rounded-lg p-4 flex items-center justify-center min-h-[300px]">
-                    <canvas 
-                      ref={previewCanvasRef}
-                      className="rounded-lg max-w-full max-h-[300px]"
-                    />
-                  </div>
-
-                  {/* Hidden editor for processing */}
-                  <div style={{ display: 'none' }}>
-                    <AvatarEditor
-                      ref={editorRef}
-                      image={editingImage}
-                      width={300}
-                      height={300}
-                      border={20}
-                      borderRadius={10}
-                      color={[0, 0, 0, 0.6]}
-                      scale={editorScale}
-                      rotate={editorRotation}
-                    />
-                  </div>
-
-                  {/* Quick Actions */}
-                  <div className="grid grid-cols-4 gap-2">
-                    {quickActions.map((action, index) => (
-                      <button
-                        key={index}
-                        onClick={action.action}
-                        className="flex flex-col items-center gap-1 p-2 bg-gray-800 rounded-lg hover:bg-gray-700 transition-colors text-white text-xs"
-                      >
-                        <action.icon 
-                          className={`w-4 h-4 ${action.rotate ? 'rotate-180' : ''}`} 
-                        />
-                        <span>{action.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Controls Section */}
-                <div className="space-y-6">
-                  {/* Scale Control */}
-                  <div>
-                    <label className="block text-white mb-2 flex justify-between">
-                      <span>Zoom</span>
-                      <span className="text-purple-400">{Math.round(editorScale * 100)}%</span>
-                    </label>
-                    <input
-                      type="range"
-                      min="1"
-                      max="3"
-                      step="0.1"
-                      value={editorScale}
-                      onChange={(e) => setEditorScale(parseFloat(e.target.value))}
-                      className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
-                    />
-                  </div>
-
-                  {/* Rotation Control */}
-                  <div>
-                    <label className="block text-white mb-2 flex justify-between">
-                      <span>Rotation</span>
-                      <span className="text-purple-400">{editorRotation}°</span>
-                    </label>
-                    <input
-                      type="range"
-                      min="0"
-                      max="360"
-                      step="1"
-                      value={editorRotation}
-                      onChange={(e) => setEditorRotation(parseInt(e.target.value))}
-                      className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
-                    />
-                  </div>
-
-                  {/* Brightness Control */}
-                  <div>
-                    <label className="block text-white mb-2 flex justify-between">
-                      <span>Brightness</span>
-                      <span className="text-purple-400">{editorBrightness}%</span>
-                    </label>
-                    <input
-                      type="range"
-                      min="50"
-                      max="150"
-                      step="1"
-                      value={editorBrightness}
-                      onChange={(e) => setEditorBrightness(parseInt(e.target.value))}
-                      className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
-                    />
-                  </div>
-
-                  {/* Contrast Control */}
-                  <div>
-                    <label className="block text-white mb-2 flex justify-between">
-                      <span>Contrast</span>
-                      <span className="text-purple-400">{editorContrast}%</span>
-                    </label>
-                    <input
-                      type="range"
-                      min="50"
-                      max="150"
-                      step="1"
-                      value={editorContrast}
-                      onChange={(e) => setEditorContrast(parseInt(e.target.value))}
-                      className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
-                    />
-                  </div>
-
-                  {/* Filter Presets */}
-                  <div>
-                    <label className="block text-white mb-2">Filter Presets</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { name: "Normal", brightness: 100, contrast: 100 },
-                        { name: "Bright", brightness: 120, contrast: 110 },
-                        { name: "Vivid", brightness: 110, contrast: 130 },
-                        { name: "Muted", brightness: 90, contrast: 90 },
-                        { name: "Warm", brightness: 110, contrast: 105 },
-                        { name: "Cool", brightness: 95, contrast: 110 }
-                      ].map((preset, index) => (
-                        <button
-                          key={index}
-                          onClick={() => {
-                            setEditorBrightness(preset.brightness);
-                            setEditorContrast(preset.contrast);
-                          }}
-                          className="p-2 bg-gray-800 rounded-lg hover:bg-gray-700 transition-colors text-white text-xs"
-                        >
-                          {preset.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Action Buttons */}
-                  <div className="flex gap-3 pt-4">
-                    <button
-                      onClick={() => setEditingImage(null)}
-                      className="flex-1 px-4 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors font-medium"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={handleUploadEditedImage}
-                      disabled={uploading}
-                      className="flex-1 px-4 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 font-medium flex items-center justify-center gap-2"
-                    >
-                      {uploading ? (
-                        <>
-                          <motion.div
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                            className="w-4 h-4 border-t-2 border-white rounded-full"
-                          />
-                          Uploading...
-                        </>
-                      ) : (
-                        <>
-                          <Download className="w-4 h-4" />
-                          Save & Upload
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Main Gallery */}
-      <motion.div
-        ref={dropAreaRef}
-        layout
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -20 }}
-        className={`bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/20 shadow-xl overflow-hidden transition-all duration-300 ${
-          isDragging ? "ring-2 ring-purple-400/80 bg-purple-500/5" : ""
-        }`}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-      >
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-          <motion.h2
-            layout
-            className="text-2xl font-bold text-white flex items-center gap-2"
-          >
-            <Camera className="w-6 h-6 text-purple-400" />
-            Photos
-          </motion.h2>
-
-          {editable && (
-            <motion.label
+              key={p.id}
               layout
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.98 }}
-              className={`flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl cursor-pointer transition-all shadow-lg hover:shadow-purple-500/30 ${
-                uploading ? "opacity-80 pointer-events-none" : "hover:opacity-95"
-              }`}
+              className="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-neutral-900"
             >
-              {uploading ? (
-                <>
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                    className="w-4 h-4 border-t-2 border-white rounded-full"
-                  />
-                  Uploading...
-                </>
-              ) : (
-                <>
-                  <Plus className="w-4 h-4" />
-                  Add Photo
-                </>
+              <button
+                className="absolute inset-0"
+                onClick={() => (editable ? setMenuFor(p) : setViewer(i))}
+                aria-label={editable ? `Photo ${i + 1} options` : `Open photo ${i + 1}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={getImageUrl(p.photo_url)}
+                  alt={`Photo ${i + 1}`}
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                  loading="lazy"
+                />
+              </button>
+              {p.is_profile_picture && (
+                <span className="pointer-events-none absolute left-2 top-2 flex items-center gap-1 rounded-full bg-black/55 backdrop-blur px-2 py-0.5 text-[11px] font-medium text-white">
+                  <Star className="h-3 w-3 fill-current text-amber-300" /> Main
+                </span>
               )}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                className="hidden"
-              />
-            </motion.label>
+              {busyId === p.id && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+                  <Loader2 className="h-6 w-6 animate-spin text-white" />
+                </div>
+              )}
+            </motion.div>
+          ))}
+
+          {canAdd && (
+            <button
+              onClick={() => input.current?.click()}
+              className="aspect-[4/5] rounded-2xl border-2 border-dashed border-white/15 hover:border-[#ff6a2b]/70 hover:bg-white/[0.03] transition flex flex-col items-center justify-center gap-2 text-white/60 hover:text-white"
+              aria-label="Add a photo"
+            >
+              <span className="h-10 w-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white shadow-lg">
+                <Plus className="h-5 w-5" />
+              </span>
+              <span className="text-[12px] font-medium">Add photo</span>
+            </button>
           )}
         </div>
+      )}
 
-        {/* Drag hint */}
-        {photos.length === 0 && !uploading && (
+      {editable && list.length < 3 && (
+        <p className="flex items-center gap-2 text-[12px] text-white/45">
+          <ImagePlus className="h-3.5 w-3.5" /> Profiles with 3 or more photos get noticed more. Show your face, a hobby, a place you love.
+        </p>
+      )}
+
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif"
+        className="hidden"
+        onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }}
+      />
+
+      <PhotoEditor
+        file={editing}
+        aspect={4 / 5}
+        title="New photo"
+        saveLabel="Add"
+        onCancel={() => setEditing(null)}
+        onSave={upload}
+      />
+
+      <PhotoMenu
+        photo={menuFor}
+        onClose={() => setMenuFor(null)}
+        onView={() => { const i = list.findIndex((x) => x.id === menuFor?.id); setMenuFor(null); setViewer(i); }}
+        onMain={() => menuFor && makeMain(menuFor)}
+        onDelete={() => menuFor && remove(menuFor)}
+      />
+
+      <Viewer photos={list} index={viewer} onIndex={setViewer} />
+    </div>
+  );
+}
+
+function PhotoMenu({ photo, onClose, onView, onMain, onDelete }: {
+  photo: Photo | null; onClose: () => void; onView: () => void; onMain: () => void; onDelete: () => void;
+}) {
+  const [confirm, setConfirm] = useState(false);
+  useEffect(() => setConfirm(false), [photo]);
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <AnimatePresence>
+      {photo && (
+        <motion.div className="fixed inset-0 z-[125] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: isDragging ? 1 : 0.6 }}
-            className="text-center mb-6"
+            className="w-full sm:w-[380px] rounded-t-3xl sm:rounded-3xl bg-neutral-900 border border-white/10 p-3 pb-[max(12px,env(safe-area-inset-bottom))]"
+            initial={{ y: 40 }} animate={{ y: 0 }} exit={{ y: 40 }} onClick={(e) => e.stopPropagation()}
+            role="dialog" aria-label="Photo options"
           >
-            <p className="text-purple-300 text-sm">
-              {isDragging ? "Drop your photo here!" : "Drag & drop an image, or click 'Add Photo'"}
-            </p>
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
+            <div className="flex items-center gap-3 px-2 pb-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={getImageUrl(photo.photo_url)} alt="" className="h-14 w-11 rounded-lg object-cover" />
+              <p className="text-[14px] text-white/80">{photo.is_profile_picture ? "This is your main photo" : "What do you want to do?"}</p>
+            </div>
+            <MenuItem onClick={onView}>View photo</MenuItem>
+            {!photo.is_profile_picture && <MenuItem onClick={onMain} icon={<Star className="h-4 w-4" />}>Make main photo</MenuItem>}
+            {confirm ? (
+              <MenuItem onClick={onDelete} danger icon={<Trash2 className="h-4 w-4" />}>Tap again to remove</MenuItem>
+            ) : (
+              <MenuItem onClick={() => setConfirm(true)} danger icon={<Trash2 className="h-4 w-4" />}>Remove photo</MenuItem>
+            )}
+            <button onClick={onClose} className="mt-2 w-full h-12 rounded-2xl bg-white/5 text-[15px] font-medium text-white/80 hover:bg-white/10">Cancel</button>
           </motion.div>
-        )}
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
+  );
+}
 
-        {/* Error Banner */}
-        <AnimatePresence>
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, height: 0, y: -10 }}
-              animate={{ opacity: 1, height: "auto", y: 0 }}
-              exit={{ opacity: 0, height: 0, y: -10 }}
-              className="mb-5 p-3 bg-red-500/20 border border-red-500/40 text-red-300 rounded-xl flex items-center gap-2 text-sm"
-            >
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
-              {error}
-            </motion.div>
+function MenuItem({ children, onClick, danger, icon }: { children: React.ReactNode; onClick: () => void; danger?: boolean; icon?: React.ReactNode }) {
+  return (
+    <button onClick={onClick}
+      className={`w-full h-12 px-4 rounded-2xl flex items-center gap-3 text-[15px] hover:bg-white/5 ${danger ? "text-red-400" : "text-white"}`}>
+      {icon}{children}
+    </button>
+  );
+}
+
+function Viewer({ photos, index, onIndex }: { photos: Photo[]; index: number | null; onIndex: (i: number | null) => void }) {
+  useEffect(() => {
+    if (index === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onIndex(null);
+      if (e.key === "ArrowRight") onIndex(Math.min(photos.length - 1, index + 1));
+      if (e.key === "ArrowLeft") onIndex(Math.max(0, index - 1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [index, photos.length, onIndex]);
+  if (typeof document === "undefined") return null;
+  const p = index !== null ? photos[index] : null;
+  return createPortal(
+    <AnimatePresence>
+      {p && index !== null && (
+        <motion.div className="fixed inset-0 z-[126] bg-black flex items-center justify-center"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} role="dialog" aria-label="Photo">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={getImageUrl(p.photo_url)} alt="" className="max-h-full max-w-full object-contain" />
+          <button onClick={() => onIndex(null)} aria-label="Close photo"
+            className="absolute right-3 top-[max(12px,env(safe-area-inset-top))] h-10 w-10 rounded-full bg-white/10 flex items-center justify-center text-white">
+            <X className="h-5 w-5" />
+          </button>
+          {index > 0 && (
+            <button onClick={() => onIndex(index - 1)} aria-label="Previous photo" className="absolute left-2 h-11 w-11 rounded-full bg-white/10 flex items-center justify-center text-white">
+              <ChevronLeft />
+            </button>
           )}
-        </AnimatePresence>
-
-        {/* Photos Grid */}
-        {photos.length > 0 ? (
-          <motion.div
-            layout
-            className={`grid ${getGridCols()} gap-4`}
-          >
-            <AnimatePresence>
-              {photos.map((photo, index) => (
-                <motion.div
-                  key={photo.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.85 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8, height: 0 }}
-                  transition={{
-                    type: "spring",
-                    stiffness: 300,
-                    damping: 25,
-                    delay: index * 0.05,
-                  }}
-                  whileHover={{ y: -4 }}
-                  className="group relative cursor-pointer"
-                >
-                  <div
-                    className={`rounded-xl overflow-hidden aspect-square transition-all duration-300 shadow-md ${
-                      photo.is_profile_picture
-                        ? "ring-4 ring-purple-500/80 shadow-purple-500/20"
-                        : "group-hover:ring-2 group-hover:ring-purple-400/60"
-                    }`}
-                  >
-                    <Image
-                      src={getImageUrl(photo.photo_url)}
-                      alt="Gallery photo"
-                      fill
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
-                      sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                    />
-                    {photo.is_profile_picture && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="absolute top-2 right-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white px-2 py-1 rounded-full text-xs font-semibold border border-white/20 shadow"
-                      >
-                        Profile
-                      </motion.div>
-                    )}
-                  </div>
-
-                  {/* Delete Button - only show if editable */}
-                  {editable && !photo.is_profile_picture && (
-                    <motion.button
-                      layout
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeletePhoto(photo.id);
-                      }}
-                      disabled={deletingId === photo.id}
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="absolute -top-2 -right-2 bg-red-500/90 hover:bg-red-600 text-white p-2 rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-                    >
-                      {deletingId === photo.id ? (
-                        <motion.div
-                          animate={{ rotate: 360 }}
-                          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                          className="w-3 h-3 border-t-2 border-white rounded-full"
-                        />
-                      ) : (
-                        <Trash2 className="w-3.5 h-3.5" />
-                      )}
-                    </motion.button>
-                  )}
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center py-16"
-          >
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ repeat: Infinity, duration: 2 }}
-              className="inline-block"
-            >
-              <Camera className="w-16 h-16 text-gray-500 mx-auto mb-4" />
-            </motion.div>
-            <p className="text-gray-400 text-lg">No photos uploaded yet.</p>
-            <p className="text-gray-500 text-sm mt-2">Add your first photo to get started!</p>
-          </motion.div>
-        )}
-      </motion.div>
-
-      <style jsx>{`
-        .slider::-webkit-slider-thumb {
-          appearance: none;
-          height: 20px;
-          width: 20px;
-          border-radius: 50%;
-          background: #a855f7;
-          cursor: pointer;
-          border: 2px solid white;
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-        }
-        .slider::-moz-range-thumb {
-          height: 20px;
-          width: 20px;
-          border-radius: 50%;
-          background: #a855f7;
-          cursor: pointer;
-          border: 2px solid white;
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-        }
-        .slider::-webkit-slider-track {
-          background: #4b5563;
-          border-radius: 10px;
-          height: 8px;
-        }
-        .slider::-moz-range-track {
-          background: #4b5563;
-          border-radius: 10px;
-          height: 8px;
-          border: none;
-        }
-      `}</style>
-    </>
+          {index < photos.length - 1 && (
+            <button onClick={() => onIndex(index + 1)} aria-label="Next photo" className="absolute right-2 h-11 w-11 rounded-full bg-white/10 flex items-center justify-center text-white">
+              <ChevronRight />
+            </button>
+          )}
+          <div className="absolute bottom-[max(16px,env(safe-area-inset-bottom))] flex gap-1.5">
+            {photos.map((x, i) => <span key={x.id} className={`h-1.5 rounded-full transition-all ${i === index ? "w-5 bg-white" : "w-1.5 bg-white/40"}`} />)}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body
   );
 }

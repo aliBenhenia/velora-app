@@ -1,36 +1,19 @@
-import { Menu, Users } from "lucide-react";
-import { motion } from 'framer-motion';
-
+import { MessageCircleHeart } from "lucide-react";
 
 interface ChatEmptyStateProps {
-  isMobile: boolean;
-  sidebarOpen: boolean;
-  onOpenSidebar: () => void;
+  isMobile?: boolean;
+  sidebarOpen?: boolean;
+  onOpenSidebar?: () => void;
 }
 
-export const ChatEmptyState: React.FC<ChatEmptyStateProps> = ({
-  isMobile,
-  sidebarOpen,
-  onOpenSidebar,
-}) => {
-  return (
-    <div className="flex-1 flex flex-col items-center justify-center text-white p-6">
-      <Users className="w-20 h-20 md:w-24 md:h-24 mb-6 opacity-50" />
-      <h3 className="text-xl md:text-2xl font-bold mb-2 text-center">Pick someone to talk to</h3>
-      <p className="text-white/60 text-center mb-6 px-4">
-        {isMobile ? 'Open your matches with the menu button' : 'Your matches are on the left. Text, voice note or call, your choice.'}
-      </p>
-      {isMobile && !sidebarOpen && (
-        <motion.button
-          onClick={onOpenSidebar}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg shadow-lg flex items-center gap-2"
-        >
-          <Menu className="w-5 h-5" />
-          My matches
-        </motion.button>
-      )}
+export const ChatEmptyState: React.FC<ChatEmptyStateProps> = () => (
+  <div className="flex-1 flex flex-col items-center justify-center text-white p-8 text-center">
+    <div className="w-24 h-24 rounded-full bg-gradient-to-br from-purple-500/20 to-pink-500/10 border border-white/10 flex items-center justify-center mb-6">
+      <MessageCircleHeart className="w-11 h-11 text-purple-300" />
     </div>
-  );
-};
+    <h3 className="text-2xl font-bold mb-2">Your conversations</h3>
+    <p className="text-white/60 max-w-sm">
+      Pick a chat on the left. Send a message, a voice note, or call them, with or without video.
+    </p>
+  </div>
+);

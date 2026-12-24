@@ -1,180 +1,102 @@
 import { User } from "@/types/chat.types";
-import { Menu, Phone } from "lucide-react";
+import { ChevronLeft, Image as ImageIcon, MoreVertical, Phone, UserRound, Video } from "lucide-react";
 import { useCall } from "@/components/call/CallProvider";
-import Image from "next/image";
-import { motion } from 'framer-motion';
-import { useUserStatus } from "@/contexts/WebSocketContext"; // Add this import
-import {useRouter} from "next/navigation";
+import { AnimatePresence, motion } from 'framer-motion';
+import { useUserStatus } from "@/contexts/WebSocketContext";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { lastSeenLabel } from "@/lib/chatTime";
+import { Avatar } from "./user-list";
+
 interface ChatHeaderProps {
   user: User | null;
-  isConnected: boolean;
-  totalMessages: number;
+  isConnected?: boolean;
+  totalMessages?: number;
   typingUsers: Set<string>;
   isMobile: boolean;
-  soundEnabled: boolean;
-  onToggleSound: () => void;
-  onToggleSidebar: () => void;
+  onBack: () => void;
+  onWallpaper: () => void;
+  soundEnabled?: boolean;
+  onToggleSound?: () => void;
+  onToggleSidebar?: () => void;
 }
 
-export const ChatHeader: React.FC<ChatHeaderProps> = ({
-  user,
-  totalMessages,
-  typingUsers,
-  isMobile,
-  onToggleSidebar,
-}) => {
-  // Get real-time online status from WebSocket
+export const ChatHeader: React.FC<ChatHeaderProps> = ({ user, typingUsers, isMobile, onBack, onWallpaper }) => {
   const { isOnline, lastSeen } = useUserStatus(user?.id || '');
   const router = useRouter();
   const { startCall, inCall } = useCall();
-  const callButton = user && !user.is_blocked ? (
-    <button
-      onClick={() => startCall({ id: user.id, name: user.first_name || user.username, photo: user.profile_photo })}
-      disabled={inCall}
-      title="Voice call"
-      aria-label={`Call ${user.first_name || user.username}`}
-      className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors flex-shrink-0 disabled:opacity-40"
-    >
-      <Phone className="w-5 h-5" />
-    </button>
-  ) : null;
+  const [menu, setMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
-  if (isMobile) {
-    return (
-      <div className="sticky top=[1px] left-0 right-0 border-b border-white/20 z-30 bg-black/90 backdrop-blur-lg">
-        <div className="flex items-center justify-between p-2">
-          <button
-            onClick={onToggleSidebar}
-            className="p-2 text-white hover:bg-white/10 rounded-lg transition-colors"
-            aria-label="Toggle sidebar"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: PointerEvent) => menuRef.current && !menuRef.current.contains(e.target as Node) && setMenu(false);
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [menu]);
 
-          {user && (
-            <div className="flex items-center gap-3 flex-1 justify-center min-w-0"
-            
-            >
-              <div className="w-8 h-8 rounded-full border-2 border-white/20 bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-semibold overflow-hidden flex-shrink-0">
-                {user.profile_photo ? (
-                  <Image
-                    src={user.profile_photo}
-                    alt={user.username}
-                    className="w-full h-full object-cover"
-                    width={32}
-                    height={32}
-                    unoptimized
-                  />
-                ) : (
-                  user.username.charAt(0).toUpperCase()
-                )}
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-white font-semibold text-sm truncate">
-                  {user.username}
-                </h2>
-                <div className="flex items-center gap-1">
-                  {/* <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                    isOnline
-                      ? 'bg-green-500 text-white animate-pulse'
-                      : 'bg-gray-500 text-white'
-                    }`}>
-                    {isOnline ? 'Online' : 'Offline'}
-                  </span> */}
-                  {typingUsers.has(user.id) && (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="text-purple-300 text-xs truncate"
-                    >
-                      typing…
-                    </motion.div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {callButton}
-          {/* <button
-            onClick={onToggleSound}
-            className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors flex-shrink-0"
-            aria-label={soundEnabled ? "Mute sound" : "Unmute sound"}
-          >
-            {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
-          </button> */}
-        </div>
-      </div>
-    );
-  }
+  if (!user) return null;
+  const name = user.first_name || user.username;
+  const typing = typingUsers.has(user.id);
+  const status = typing ? 'typing…' : isOnline ? 'online' : lastSeenLabel(lastSeen || user.last_seen);
+  const peer = { id: user.id, name, photo: user.profile_photo };
+  const btn = "h-10 w-10 flex items-center justify-center rounded-full text-white/85 hover:text-white hover:bg-white/10 disabled:opacity-35 transition-colors";
 
   return (
-    <div className="sticky top-0 z-30 p-4 md:p-6 border-b border-white/20 bg-white/5 backdrop-blur-lg">
-      {user && (
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-full border-2 border-white/20 bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-semibold overflow-hidden flex-shrink-0 relative">
-              {user.profile_photo ? (
-                <Image
-                  src={user.profile_photo}
-                  alt={user.username}
-                  className="w-full h-full object-cover cursor-pointer hover:brightness-90 border-2 border-transparent hover:border-white rounded-full transition-all"
-                  width={40}
-                  height={40}
-                  unoptimized
-                 onClick={() => router.push(`/profile/${user.username}`)}
-
-                />
-              ) : (
-                user.username.charAt(0).toUpperCase()
-              )}
-              {/* Small online dot on avatar for desktop */}
-              {isOnline && (
-                <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-black"></span>
-              )}
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-white font-semibold truncate">{user.username}</h2>
-              <div className="flex items-center gap-2 flex-wrap">
-                {/* <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                  isOnline
-                    ? 'bg-green-500 text-white'
-                    : 'bg-gray-500 text-white'
-                  }`}>
-                  {isOnline ? 'Online' : 'Offline'}
-                </span> */}
-                {!isOnline && lastSeen && (
-                  <span className="text-xs text-gray-400">
-                    Last seen {new Date(lastSeen).toLocaleTimeString()}
-                  </span>
-                )}
-                {typingUsers.has(user.id) && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="text-purple-300 text-sm"
-                  >
-                    typing…
-                  </motion.div>
-                )}
-              </div>
-            </div>
-          </div>
-          <div className="text-white/60 text-sm flex items-center gap-4">
-            {totalMessages > 0 && (
-              <span className="hidden md:inline">{`${totalMessages} messages`}</span>
-            )}
-            {callButton}
-            {/* <button
-              onClick={onToggleSound}
-              className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
-              aria-label={soundEnabled ? "Mute sound" : "Unmute sound"}
+    <header className={`shrink-0 z-30 flex items-center gap-2 border-b border-white/10 bg-black/70 backdrop-blur-xl ${isMobile ? 'px-1.5 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]' : 'px-4 py-3'}`}>
+      <button onClick={onBack} aria-label="Back to chats" className={`${btn} ${isMobile ? '' : 'md:hidden'}`}>
+        <ChevronLeft className="w-6 h-6" />
+      </button>
+      <button onClick={() => router.push(`/profile/${user.username}`)} className="flex items-center gap-3 min-w-0 flex-1 text-left" aria-label={`Open ${name}'s profile`}>
+        <Avatar user={user} size={isMobile ? 40 : 44} online={isOnline} />
+        <div className="min-w-0">
+          <h2 className="text-white font-semibold text-[16px] leading-tight truncate">{name}</h2>
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={status}
+              initial={{ opacity: 0, y: 2 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className={`text-xs truncate ${typing || isOnline ? 'text-emerald-400' : 'text-white/50'}`}
             >
-              {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
-            </button> */}
-          </div>
+              {status || ' '}
+            </motion.p>
+          </AnimatePresence>
         </div>
+      </button>
+
+      {!user.is_blocked && (
+        <>
+          <button className={btn} onClick={() => startCall(peer, true)} disabled={inCall} aria-label={`Video call ${name}`} title="Video call">
+            <Video className="w-[22px] h-[22px]" />
+          </button>
+          <button className={btn} onClick={() => startCall(peer, false)} disabled={inCall} aria-label={`Voice call ${name}`} title="Voice call">
+            <Phone className="w-5 h-5" />
+          </button>
+        </>
       )}
-    </div>
+      <div className="relative" ref={menuRef}>
+        <button className={btn} onClick={() => setMenu((v) => !v)} aria-label="More options" aria-expanded={menu}>
+          <MoreVertical className="w-5 h-5" />
+        </button>
+        <AnimatePresence>
+          {menu && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: -4 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="absolute right-0 top-12 w-52 py-1.5 rounded-2xl bg-neutral-900 border border-white/10 shadow-2xl z-50 origin-top-right"
+            >
+              <button onClick={() => { setMenu(false); router.push(`/profile/${user.username}`); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-white hover:bg-white/5">
+                <UserRound className="w-4 h-4 text-white/60" /> View profile
+              </button>
+              <button onClick={() => { setMenu(false); onWallpaper(); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-white hover:bg-white/5">
+                <ImageIcon className="w-4 h-4 text-white/60" /> Chat wallpaper
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </header>
   );
 };

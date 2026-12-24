@@ -66,6 +66,11 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     return () => document.removeEventListener('mousedown', close);
   }, [showEmojis]);
 
+  // Back to one line after a message is sent.
+  useEffect(() => {
+    if (!value && textareaRef.current) textareaRef.current.style.height = '';
+  }, [value, textareaRef]);
+
   useEffect(() => () => {
     if (timer.current) clearInterval(timer.current);
     recorder.current?.stream.getTracks().forEach((t) => t.stop());
@@ -134,127 +139,126 @@ export const ChatInput: React.FC<ChatInputProps> = ({
 
   if (is_blocked) {
     return (
-      <div className="absolut bottom-0 left-0 right-0 md:relative md:bottom-auto p-4 border-t border-white/20 backdrop-blur-lg z-30">
-        <div className="container mx-auto max-w-7xl">
-          <div className="flex w-full items-center p-4 bg-muted/50 text-muted-foreground justify-center text-sm rounded-md border border-white/10 text-white/70">
-            You can&apos;t message each other anymore.
-          </div>
-        </div>
+      <div className="shrink-0 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/70 backdrop-blur-xl border-t border-white/10 text-center text-sm text-white/60">
+        You can&apos;t message each other anymore.
       </div>
     );
   }
 
-  const iconButton =
-    'h-11 w-11 shrink-0 flex items-center justify-center rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-40';
+  const round = 'h-11 w-11 shrink-0 rounded-full flex items-center justify-center transition-colors disabled:opacity-40';
+  const hasText = Boolean(value.trim());
 
   return (
-    <div className="absolut bottom-0 left-0 right-0 md:relative md:bottom-auto p-3 sm:p-4 border-t border-white/20 backdrop-blur-lg z-30">
-      <div className="container mx-auto max-w-7xl">
-        {recording ? (
-          <div className="flex gap-2 items-center">
-            <button onClick={() => finish(true)} aria-label="Delete recording" className={iconButton}>
-              <Trash2 className="w-5 h-5" />
-            </button>
-            <div className="flex-1 min-w-0 flex items-center gap-2 sm:gap-3 px-3 sm:px-4 h-11 bg-white/10 border border-white/20 rounded-lg text-white overflow-hidden">
-              <span className="w-2.5 h-2.5 shrink-0 rounded-full bg-red-500 animate-pulse" />
-              <span className="tabular-nums shrink-0">{formatSeconds(seconds)}</span>
-              <span className="text-white/50 text-sm truncate min-w-0">
-                <span className="sm:hidden">Recording…</span>
-                <span className="hidden sm:inline">Recording… tap send when you&apos;re done</span>
-              </span>
-            </div>
-            <motion.button
-              aria-label="Send voice message"
-              onClick={() => finish(false)}
-              whileTap={{ scale: 0.95 }}
-              className="h-11 w-12 sm:w-auto sm:px-5 shrink-0 justify-center bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg flex items-center shadow-lg"
-            >
-              <Send className="w-4 h-4" />
-            </motion.button>
+    <div className="shrink-0 px-2 sm:px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-black/80 to-black/40 backdrop-blur-xl border-t border-white/10">
+      {recording ? (
+        <div className="flex gap-2 items-center">
+          <button onClick={() => finish(true)} aria-label="Delete recording" className={`${round} text-white/70 hover:text-red-400 hover:bg-white/10`}>
+            <Trash2 className="w-5 h-5" />
+          </button>
+          <div className="flex-1 min-w-0 flex items-center gap-3 px-4 h-11 rounded-full bg-white/10 text-white">
+            <span className="w-2.5 h-2.5 shrink-0 rounded-full bg-red-500 animate-pulse" />
+            <span className="tabular-nums shrink-0">{formatSeconds(seconds)}</span>
+            <span className="text-white/50 text-sm truncate">Recording…</span>
           </div>
-        ) : (
-          <div className="flex gap-2 items-end relative" ref={emojiBox}>
-            <AnimatePresence>
-              {showEmojis && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 8 }}
-                  className="absolute bottom-14 left-0 z-40 w-72 max-w-[calc(100vw-2rem)] p-2 grid grid-cols-8 gap-1 rounded-xl bg-neutral-900/95 border border-white/15 shadow-2xl backdrop-blur-md"
-                >
-                  {EMOJIS.map((emoji) => (
-                    <button
-                      key={emoji}
-                      onClick={() => insertEmoji(emoji)}
-                      className="h-8 w-8 text-xl rounded-md hover:bg-white/10"
-                      aria-label={`Insert ${emoji}`}
-                    >
-                      {emoji}
-                    </button>
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
+          <motion.button
+            aria-label="Send voice message"
+            onClick={() => finish(false)}
+            whileTap={{ scale: 0.92 }}
+            className={`${round} bg-gradient-to-br from-purple-500 to-pink-500 text-white shadow-lg`}
+          >
+            <Send className="w-5 h-5 -ml-0.5" />
+          </motion.button>
+        </div>
+      ) : (
+        <div className="flex gap-2 items-end relative" ref={emojiBox}>
+          <AnimatePresence>
+            {showEmojis && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                className="absolute bottom-14 left-0 z-40 w-[296px] max-w-[calc(100vw-1rem)] p-2 grid grid-cols-8 gap-0.5 rounded-2xl bg-neutral-900/97 border border-white/10 shadow-2xl backdrop-blur-md"
+              >
+                {EMOJIS.map((emoji) => (
+                  <button
+                    key={emoji}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => insertEmoji(emoji)}
+                    className="h-9 w-9 text-[22px] rounded-lg hover:bg-white/10"
+                    aria-label={`Insert ${emoji}`}
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
+          <div className="flex-1 min-w-0 flex items-end rounded-[22px] bg-white/[0.09] border border-white/10 focus-within:border-white/25 transition-colors">
             <button
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowEmojis((v) => !v)}
               aria-label="Emojis"
-              className={iconButton}
+              className="h-11 w-11 shrink-0 flex items-center justify-center text-white/60 hover:text-white"
               disabled={disabled && !sending}
             >
-              <Smile className="w-5 h-5" />
+              <Smile className="w-[22px] h-[22px]" />
             </button>
-
             <textarea
               ref={textareaRef}
-              placeholder={uploading ? 'Sending…' : 'Message…'}
+              placeholder={uploading ? 'Sending voice note…' : 'Message'}
               value={value}
               maxLength={2000}
               aria-label="Message"
+              enterKeyHint="send"
               onChange={(e) => {
                 onChange(e.target.value);
                 onTyping(true);
+                const el = e.target;
+                el.style.height = 'auto';
+                el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
               }}
               onKeyDown={onKeyDown}
               onBlur={() => onTyping(false)}
               rows={1}
-              className="flex-1 min-w-0 px-3 sm:px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent resize-none min-h-[44px] max-h-[120px] backdrop-blur-sm"
+              className="flex-1 min-w-0 py-[11px] pr-4 bg-transparent text-[16px] leading-[22px] text-white placeholder:text-white/40 focus:outline-none resize-none max-h-[132px]"
               disabled={disabled && !sending}
             />
+          </div>
 
-            {value.trim() || !onSendVoice ? (
+          <AnimatePresence mode="wait" initial={false}>
+            {hasText || !onSendVoice ? (
               <motion.button
+                key="send"
+                initial={{ scale: 0.6, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.6, opacity: 0 }}
                 aria-label="Send message"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={onSend}
-                disabled={!value.trim() || disabled || sending}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="w-12 sm:w-auto sm:px-5 py-3 shrink-0 justify-center bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2 shadow-lg min-h-[44px]"
+                disabled={!hasText || disabled || sending}
+                className={`${round} bg-gradient-to-br from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-900/40`}
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-5 h-5 -ml-0.5" />
               </motion.button>
             ) : (
               <motion.button
+                key="mic"
+                initial={{ scale: 0.6, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.6, opacity: 0 }}
                 aria-label="Record a voice message"
                 onClick={startRecording}
                 disabled={disabled || uploading}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="w-12 sm:w-auto sm:px-5 py-3 shrink-0 justify-center bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg disabled:opacity-50 flex items-center shadow-lg min-h-[44px]"
+                className={`${round} bg-gradient-to-br from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-900/40`}
               >
-                <Mic className="w-4 h-4" />
+                <Mic className="w-5 h-5" />
               </motion.button>
             )}
-          </div>
-        )}
-        {micError ? (
-          <div className="text-xs text-red-300 mt-2 text-center">{micError}</div>
-        ) : (
-          <div className="hidden sm:block text-xs text-white/40 mt-2 text-center">
-            Enter to send · Shift+Enter for a new line · tap the mic for a voice message
-          </div>
-        )}
-      </div>
+          </AnimatePresence>
+        </div>
+      )}
+      {micError && <div className="text-xs text-red-300 mt-1.5 text-center">{micError}</div>}
     </div>
   );
 };

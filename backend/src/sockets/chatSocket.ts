@@ -18,13 +18,13 @@ async function mayTalk(senderId: string, receiverId: string) {
  * Events that a browser may send. Messages themselves go through POST /api/chat/:id, which saves
  * them and checks the match, so a socket can not be used to fake or skip one.
  */
-const CALL_EVENTS = new Set(['call_offer', 'call_answer', 'call_ice', 'call_end', 'call_decline', 'call_busy']);
+const CALL_EVENTS = new Set(['call_offer', 'call_answer', 'call_ice', 'call_end', 'call_decline', 'call_busy', 'call_media']);
 
 /** Only what a call needs is passed on, never anything else the browser put in. */
 function callPayload(data: any) {
   const out: Record<string, unknown> = {};
   if (typeof data.callId === 'string' && data.callId.length <= 64) out.callId = data.callId;
-  if (data.description && typeof data.description.sdp === 'string' && data.description.sdp.length < 6000
+  if (data.description && typeof data.description.sdp === 'string' && data.description.sdp.length < 7000
       && (data.description.type === 'offer' || data.description.type === 'answer'))
     out.description = { type: data.description.type, sdp: data.description.sdp };
   if (data.candidate && typeof data.candidate.candidate === 'string' && data.candidate.candidate.length < 1000)
@@ -33,6 +33,8 @@ function callPayload(data: any) {
       sdpMid: typeof data.candidate.sdpMid === 'string' ? data.candidate.sdpMid : null,
       sdpMLineIndex: Number.isInteger(data.candidate.sdpMLineIndex) ? data.candidate.sdpMLineIndex : null,
     };
+  // Voice or video call, and whether the camera is on right now.
+  if (typeof data.video === 'boolean') out.video = data.video;
   return out;
 }
 

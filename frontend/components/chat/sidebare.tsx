@@ -1,96 +1,53 @@
-
 import React from 'react';
-import {
-  Search, X
-} from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { ConversationMeta, User } from '@/types/chat.types';
 import { UserList } from './user-list';
-
-
-
-interface UserSearchProps {
-  searchTerm: string;
-  onSearchChange: (term: string) => void;
-}
-
-export const UserSearch: React.FC<UserSearchProps> = ({ searchTerm, onSearchChange }) => {
-  return (
-    <div className="relative">
-      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/60 w-4 h-4" />
-      <input
-        type="text"
-        placeholder="Search users..."
-        value={searchTerm}
-        onChange={(e) => onSearchChange(e.target.value)}
-        className="w-full pl-10 pr-4 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent"
-      />
-    </div>
-  );
-};
 
 interface ChatSidebarProps {
   currentUserId: string;
   users: User[];
   selectedUserId: string | null;
   searchTerm: string;
-  soundEnabled: boolean;
+  soundEnabled?: boolean;
   isMobile: boolean;
   onSelectUser: (userId: string) => void;
-  onToggleSound: () => void;
+  onToggleSound?: () => void;
   onCloseSidebar?: () => void;
   onSearchChange: (term: string) => void;
   conversationMeta: Record<string, ConversationMeta>;
 }
 
 export const ChatSidebar: React.FC<ChatSidebarProps> = ({
-  currentUserId,
-  users,
-  selectedUserId,
-  searchTerm,
-  isMobile,
-  onSelectUser,
-  onCloseSidebar,
-  onSearchChange,
-  conversationMeta,
+  currentUserId, users, selectedUserId, searchTerm, onSelectUser, onSearchChange, conversationMeta, isMobile,
 }) => {
+  const unread = Object.values(conversationMeta).reduce((n, m) => n + (m?.unreadCount || 0), 0);
   return (
     <>
-      {/* Sidebar Header */}
-      <div className="p-4 md:p-6 border-b border-white/20 backdrop-blur-xl">
-        <div className="flex items-center justify-between mb-2">
-          <h1 className="text-xl md:text-2xl font-bold text-white">Messages</h1>
-          <div className="flex items-center gap-2">
-            {/* <button
-              onClick={onToggleSound}
-              className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
-              title={soundEnabled ? "Mute notifications" : "Enable notifications"}
-            >
-              {soundEnabled ? <Volume2 className="w-4 h-4 md:w-5 md:h-5" /> : <VolumeX className="w-4 h-4 md:w-5 md:h-5" />}
-            </button> */}
-            {isMobile && onCloseSidebar && (
-              <button
-                onClick={onCloseSidebar}
-                className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
-                aria-label="Close sidebar"
-              >
-                <X className="w-4 h-4 md:w-5 md:h-5" />
-              </button>
-            )}
-          </div>
+      <div className={`${isMobile ? 'px-1 pt-3' : 'px-5 pt-5'} pb-3`}>
+        <div className="flex items-end justify-between mb-3">
+          <h1 className="text-[28px] leading-none font-bold text-white tracking-tight">Chats</h1>
+          {unread > 0 && (
+            <span className="text-xs font-semibold text-purple-300">{unread > 99 ? '99+' : unread} unread</span>
+          )}
         </div>
-
-        <div className="text-xs text-white/60 mb-2 truncate">
-          {users.length === 1 ? '1 match' : `${users.length} matches`}
+        <div className="relative">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40 w-4 h-4" />
+          <input
+            type="search"
+            placeholder="Search"
+            value={searchTerm}
+            onChange={(e) => onSearchChange(e.target.value)}
+            aria-label="Search chats"
+            className="w-full h-10 pl-10 pr-9 rounded-full bg-white/[0.07] text-[15px] text-white placeholder:text-white/40 focus:outline-none focus:bg-white/10 focus:ring-1 focus:ring-white/20"
+          />
+          {searchTerm && (
+            <button onClick={() => onSearchChange('')} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-white/50 hover:text-white">
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
-
-        <UserSearch
-          searchTerm={searchTerm}
-          onSearchChange={onSearchChange}
-        />
       </div>
-
-      {/* Users List */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar">
         <UserList
           users={users}
           selectedUserId={selectedUserId}
@@ -98,6 +55,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
           onSelectUser={onSelectUser}
           conversationMeta={conversationMeta}
           currentUserId={currentUserId}
+          compact={isMobile}
         />
       </div>
     </>

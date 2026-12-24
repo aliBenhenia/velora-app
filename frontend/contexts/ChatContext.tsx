@@ -38,6 +38,7 @@ interface ChatContextType {
     clearError: () => void;
     toggleSound: () => void;
     toggleSidebar: () => void;
+    closeConversation: () => void;
     setSearchTerm: (term: string) => void;
     setNewMessage: (message: string) => void;
     removeFromMatches: (userId: string) => void;
@@ -691,6 +692,17 @@ export const ChatProvider: React.FC<ChatProviderProps> = ({ children }) => {
         setState((prev) => ({ ...prev, sidebarOpen: !prev.sidebarOpen }));
     }, []);
 
+    /** Back to the conversation list (the phone layout shows one or the other). */
+    const closeConversation = useCallback(() => {
+        currentStateRef.current.selectedUserId = null;
+        setState((prev) => ({ ...prev, selectedUserId: null, messages: [], newMessage: "", typingUsers: new Set() }));
+        const params = new URLSearchParams(searchParams ? searchParams.toString() : "");
+        params.delete("user");
+        params.delete("id");
+        const query = params.toString();
+        router.replace(query ? `?${query}` : "/chat", { scroll: false });
+    }, [router, searchParams]);
+
     const setSearchTerm = useCallback((term: string) => {
         setState((prev) => ({ ...prev, searchTerm: term }));
     }, []);
@@ -897,6 +909,7 @@ export const ChatProvider: React.FC<ChatProviderProps> = ({ children }) => {
             clearError,
             toggleSound,
             toggleSidebar,
+            closeConversation,
             setSearchTerm,
             setNewMessage,
             removeFromMatches,
@@ -922,6 +935,7 @@ export const ChatProvider: React.FC<ChatProviderProps> = ({ children }) => {
             clearError,
             toggleSound,
             toggleSidebar,
+            closeConversation,
             setSearchTerm,
             setNewMessage,
             removeFromMatches,

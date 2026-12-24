@@ -512,6 +512,33 @@ export const updateProfile = async (req: any, res: any): Promise<void | Response
   };
 
   /**
+   * Makes one of the user's existing photos the main (profile) picture. The old main photo stays
+   * in the gallery.
+   */
+  export const setProfilePicture = async (req: any, res: any): Promise<void | Response> => {
+    const userId = req.user?.data.id;
+    if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+    const photoId = Number(req.params.pictureId) || 0;
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const owned = await client.query('SELECT 1 FROM photos WHERE id = $1 AND user_id = $2', [photoId, userId]);
+      if (!owned.rowCount) {
+        await client.query('ROLLBACK');
+        return res.status(404).json({ error: 'Photo not found' });
+      }
+      await client.query('UPDATE photos SET is_profile_picture = (id = $1) WHERE user_id = $2', [photoId, userId]);
+      await client.query('COMMIT');
+      res.status(200).json({ message: 'Main photo updated' });
+    } catch (err: unknown) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      fail(res, err, 'Error updating main photo');
+    } finally {
+      client.release();
+    }
+  };
+
+  /**
    * Deletes a specific gallery photo by ID
    * @param {Object} req - Express request object with photo ID parameter
    * @param {Object} res - Express response object to send success/error message

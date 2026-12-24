@@ -10,6 +10,7 @@ import {
   deleteProfilePicture,
   addGalleryPicture,
   deleteGalleryPicture,
+  setProfilePicture,
   addUserTag,
   removeUserTag,
   updateUserTags,
@@ -206,6 +207,16 @@ profileRoute.delete(
   '/delete-gallery-picture/:pictureId',
   JWT.verifyAndDecodeToken,
   deleteGalleryPicture
+);
+
+/**
+ * Make an existing photo the main one
+ * @route PUT /profile/set-profile-picture/:pictureId
+ */
+profileRoute.put(
+  '/set-profile-picture/:pictureId',
+  JWT.verifyAndDecodeToken,
+  setProfilePicture
 );
 
 // =============================================================================
