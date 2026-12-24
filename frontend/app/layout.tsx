@@ -5,8 +5,8 @@ import "./globals.css";
 import { GlobalProvider } from "@/contexts/globalcontext";
 
 export const metadata: Metadata = {
-  title: "Velora - Find your match",
-  description: "Meet people near you who share your interests, match, and chat in real time.",
+  title: "Velora: meet students near your campus",
+  description: "Find study partners, project teammates and friends near your campus. Free, for students 18+.",
 };
 
 export default function RootLayout({

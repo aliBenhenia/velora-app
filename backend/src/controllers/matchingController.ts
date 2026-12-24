@@ -156,7 +156,7 @@ export const likeUser = async (req: Request, res: Response) => {
     }
 
     res.status(201).json({
-      message: isMatch ? "It's a match!" : 'Like sent successfully',
+      message: isMatch ? "You're connected!" : 'Request sent',
       isMatch,
       likedUser: {
         id: likedUserCheck.rows[0].id,

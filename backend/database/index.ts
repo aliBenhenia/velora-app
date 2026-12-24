@@ -2,7 +2,7 @@ import * as entities from "./entities/index.js";
 import { pool } from "../src/config/config.js";
 import { removeUsers } from "./demo.js";
 
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 const currentVersion = async (): Promise<number> => {
   const { rows } = await pool.query("SELECT to_regclass('public.schema_meta') AS meta");
@@ -40,6 +40,10 @@ export async function initDB() {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS email_confirmed BOOLEAN DEFAULT FALSE;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS is_demo BOOLEAN DEFAULT FALSE;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_token_expires TIMESTAMP;
+      -- The school or campus a student shows on their profile (optional).
+      ALTER TABLE profiles ADD COLUMN IF NOT EXISTS campus VARCHAR(80);
+      -- What a student is here for: study, project, friends, sport, language, roommate.
+      ALTER TABLE profiles ADD COLUMN IF NOT EXISTS goals TEXT[] NOT NULL DEFAULT '{}';
 
       CREATE UNIQUE INDEX IF NOT EXISTS likes_pair ON likes (liker_user_id, liked_user_id);
       CREATE INDEX IF NOT EXISTS likes_liked ON likes (liked_user_id);

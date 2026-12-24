@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { CAMPUS_SUGGESTIONS } from "@/lib/campus";
+import { GOALS } from "@/lib/goals";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, User, ShieldOff, Loader, Calendar as CalendarIcon } from "lucide-react";
 import Image from "next/image";
@@ -85,6 +87,8 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
     birth_date: user?.birth_date || "",
     city: user?.city || "",
     country: user?.country || "",
+    campus: user?.campus || "",
+    goals: user?.goals || [],
   });
 
   useEffect(() => {
@@ -100,6 +104,8 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
         birth_date: user.birth_date || "",
         city: user.city || "",
         country: user.country || "",
+        campus: user.campus || "",
+        goals: user.goals || [],
       });
     }
   }, [user]);
@@ -299,15 +305,15 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                         placeholder="Select gender"
                       />
                       <SelectInput
-                        label="Sexual Preference"
+                        label="Show me"
                         value={formData.sexual_preference || ""}
                         onChange={(value) => handleChange("sexual_preference", value)}
                         options={[
-                          { value: "men", label: "Men" },
-                          { value: "women", label: "Women" },
-                          { value: "both", label: "Both" },
+                          { value: "both", label: "Everyone" },
+                          { value: "women", label: "Women only" },
+                          { value: "men", label: "Men only" },
                         ]}
-                        placeholder="Select preference"
+                        placeholder="Everyone"
                       />
                     </div>
 
@@ -347,6 +353,46 @@ export default function SettingsPanel({ isOpen, onClose }: SettingsPanelProps) {
                           onChange={(e) => handleChange("country", e.target.value)}
                           className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-purple-500"
                         />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="campus" className="block text-sm font-medium text-white mb-2">
+                        School or campus <span className="text-white/45 font-normal">(optional)</span>
+                      </label>
+                      <input
+                        id="campus"
+                        type="text"
+                        list="campus-suggestions"
+                        maxLength={80}
+                        placeholder="e.g. 1337 Benguerir"
+                        value={formData.campus || ""}
+                        onChange={(e) => handleChange("campus", e.target.value)}
+                        className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      />
+                      <datalist id="campus-suggestions">
+                        {CAMPUS_SUGGESTIONS.map((c) => <option key={c} value={c} />)}
+                      </datalist>
+                      <p className="mt-1 text-xs text-white/45">Students from the same campus see a &ldquo;Same campus&rdquo; badge on your card.</p>
+                    </div>
+
+                    <div>
+                      <p className="block text-sm font-medium text-white mb-2">I&apos;m looking for</p>
+                      <div className="flex flex-wrap gap-2">
+                        {GOALS.map((g) => {
+                          const on = (formData.goals || []).includes(g.id);
+                          return (
+                            <button
+                              key={g.id}
+                              type="button"
+                              aria-pressed={on}
+                              onClick={() => setFormData((f) => ({ ...f, goals: on ? (f.goals || []).filter((x) => x !== g.id) : [...(f.goals || []), g.id] }))}
+                              className={`rounded-full px-3.5 py-2 text-sm transition ${on ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold" : "bg-white/10 text-white/80 hover:bg-white/15"}`}
+                            >
+                              {g.emoji} {g.label}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 

@@ -27,6 +27,8 @@ export interface User {
   longitude: number;
   city?: string;
   country?: string;
+  campus?: string | null;
+  goals?: string[];
   photos: Photo[];
   tags: Tag[];
   position: Position;
@@ -47,6 +49,8 @@ export interface FormUpdateUser {
   birth_date?: string;
   city?: string;
   country?: string;
+  campus?: string;
+  goals?: string[];
 };
 
 export interface Position {

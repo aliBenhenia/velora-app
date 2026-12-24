@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { MapPin, Mail, Calendar, VenusAndMars, Heart, MessageCircleHeart } from "lucide-react";
+import { GraduationCap, MapPin, Mail, Calendar, VenusAndMars, Heart, MessageCircleHeart } from "lucide-react";
 import { User } from "@/contexts/globalcontext";
 
 interface ProfileInfoProps {
@@ -29,6 +29,13 @@ export default function ProfileInfo({
                         </span>
                     )}
                 </div>
+
+                {currentProfile.campus && (
+                    <div className="flex items-center gap-2 text-gray-300 mb-2">
+                        <GraduationCap className="w-5 h-5 text-purple-400" />
+                        <span className="text-lg">{currentProfile.campus}</span>
+                    </div>
+                )}
 
                 {/* Location */}
                 <div className="flex items-center gap-2 text-gray-300 mb-2">

@@ -110,15 +110,15 @@ const NotificationPopup = () => {
                             <p className="text-sm text-white truncate">
                               {n.message ??
                                 (n.type === "like"
-                                  ? `${n.from_username} liked your profile`
+                                  ? `${n.from_username} wants to connect`
                                   : n.type === "match"
-                                  ? `You matched with ${n.from_username}!`
+                                  ? `You're connected with ${n.from_username}!`
                                   : n.type === "message"
                                   ? `New message from ${n.from_username}`
                                   : n.type === "view"
                                   ? `${n.from_username} viewed your profile`
                                   : n.type === "unlike"
-                                  ? `${n.from_username} unliked your profile`
+                                  ? `${n.from_username} removed the connection`
                                   : "New notification")}
                             </p>
                             <p className="text-xs text-white/40 mt-1">

@@ -65,7 +65,7 @@ export const searchSuggestions = async (
 
   const currentUser = await User.select(['u.id', 'p.sexual_preference',
     'u.username', 'u.first_name', 'u.last_name', 'p.gender',
-    'p.biography', 'p.fame_rating', 'p.city', 'p.country',
+    'p.biography', 'p.fame_rating', 'p.city', 'p.country', 'p.campus', 'p.goals',
     'p.is_online', 'p.last_seen', 'p.latitude', 'p.longitude', 'p.birth_date'
   ]).from('users u')
     .join('INNER', 'profiles p', 'u.id = p.user_id')
@@ -98,7 +98,7 @@ export const searchSuggestions = async (
 
   const usersResult = await User.select(['u.id',
     'u.username', 'u.first_name', 'u.last_name', 'p.gender', 'p.sexual_preference',
-    'p.biography', 'p.fame_rating', 'p.city', 'p.country',
+    'p.biography', 'p.fame_rating', 'p.city', 'p.country', 'p.campus', 'p.goals',
     IS_ONLINE, 'p.last_seen', ...AREA, 'u.is_demo',
     // LEAST/GREATEST: rounding can push the value just past 1, where acos() fails.
     new Raw(` ROUND( 6371 * acos(LEAST(1, GREATEST(-1,
@@ -134,9 +134,7 @@ export const searchSuggestions = async (
     if (currentUser.sexual_preference === 'male' && u.gender !== 'male') return false;
     if (currentUser.sexual_preference === 'female' && u.gender !== 'female') return false;
 
-    // Mutual preference check
-    if (u.sexual_preference === 'male' && currentUser.gender !== 'male') return false;
-    if (u.sexual_preference === 'female' && currentUser.gender !== 'female') return false;
+    // "Show me" is one-way: Velora is for study partners, teammates and friends, not dating.
 
     return true;
   });
@@ -233,6 +231,8 @@ export const getAllMatches = async (data: any) => {
     'p.sexual_preference',
     'p.biography',
     'p.city',
+    'p.campus',
+    'p.goals',
     'p.country',
     'p.fame_rating',
     'p.last_seen',
@@ -373,6 +373,8 @@ export const getUserLikes = async (userId: number, options: { limit?: number; of
     'p.sexual_preference',
     'p.biography',
     'p.city',
+    'p.campus',
+    'p.goals',
     'p.country',
     'p.fame_rating',
     'p.last_seen',

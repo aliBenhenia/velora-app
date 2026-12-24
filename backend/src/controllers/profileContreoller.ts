@@ -14,6 +14,7 @@ interface AuthRequest {
 }
 
 const MIN_AGE = 18;
+const GOALS = ['study', 'project', 'friends', 'sport', 'language', 'roommate'];
 
 const isValidAge = (birthDateStr: string) => {
   const birthDate = new Date(birthDateStr);
@@ -121,6 +122,8 @@ export const getProfile = async (req: any, res: any): Promise<void | Response> =
       biography: profile.biography,
       birth_date: profile.birth_date,
       city: profile.city,
+      campus: profile.campus ?? null,
+      goals: profile.goals ?? [],
       country: profile.country,
       fame_rating: profile.fame_rating,
       gender: profile.gender,
@@ -236,6 +239,8 @@ export const getProfileUser = async (req: any, res: any): Promise<void | Respons
       biography: profile.biography,
       birth_date: profile.birth_date,
       city: profile.city,
+      campus: profile.campus ?? null,
+      goals: profile.goals ?? [],
       country: profile.country,
       fame_rating: profile.fame_rating,
       gender: profile.gender,
@@ -366,6 +371,10 @@ export const updateProfile = async (req: any, res: any): Promise<void | Response
     }
 
     if (req.body.city) profileUpdates.city = req.body.city;
+    if (typeof req.body.campus === 'string') profileUpdates.campus = req.body.campus.trim().slice(0, 80) || null;
+    if (Array.isArray(req.body.goals)) {
+      profileUpdates.goals = [...new Set(req.body.goals.filter((g: unknown) => typeof g === 'string' && GOALS.includes(g)))];
+    }
     if (req.body.country) profileUpdates.country = req.body.country;
 
     // Apply profile updates using direct SQL query
@@ -415,6 +424,8 @@ export const updateProfile = async (req: any, res: any): Promise<void | Response
       biography: updatedProfile.biography,
       birth_date: updatedProfile.birth_date,
       city: updatedProfile.city,
+      campus: updatedProfile.campus ?? null,
+      goals: updatedProfile.goals ?? [],
       country: updatedProfile.country,
       photos: photos,
       tags: tags,

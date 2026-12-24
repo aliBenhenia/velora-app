@@ -178,7 +178,7 @@ export default function EditProfileDialog({ setIsEditing }: EditProfileDialogPro
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-white mb-2">Sexual Preference</label>
+                <label className="block text-sm font-medium text-white mb-2">Show me</label>
                 <select
                   name="sexual_preference"
                   value={formData.sexual_preference || ""}

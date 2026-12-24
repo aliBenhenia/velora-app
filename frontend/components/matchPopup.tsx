@@ -42,20 +42,20 @@ const MatchPopup = ({ matchData, setMatchData }: Props) => {
             exit={{ y: 50, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
           >
-            <h2 className="text-3xl font-extrabold">{`💖 It's a Match! 💖`}</h2>
+            <h2 className="text-3xl font-extrabold">{`🎉 You're connected!`}</h2>
             <p className="text-center text-lg">
               You and{' '}
               <span className="font-semibold">
                 {matchData.username}
               </span>{' '}
-              liked each other
+              both want to connect. Say hi and plan a study session, a coffee or a project.
             </p>
 
             <button
               onClick={handleSendMessage}
               className="px-6 py-2 bg-white text-purple-600 font-bold rounded-full hover:bg-white/90 transition"
             >
-              Send Message
+              Say hi
             </button>
             <button
               onClick={() => setMatchData(null)}

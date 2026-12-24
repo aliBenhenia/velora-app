@@ -33,12 +33,12 @@ function LikesContent() {
     >
       <div className="text-center mb-8">
         <Flame className="w-12 h-12 text-orange-400 mx-auto mb-4" />
-        <h1 className="text-4xl font-bold text-white mb-2">Your Likes</h1>
-        <p className="text-purple-200">People who liked you</p>
+        <h1 className="text-4xl font-bold text-white mb-2">Connection requests</h1>
+        <p className="text-purple-200">Students who want to connect with you</p>
       </div>
 
       {!loading && likes.length === 0 && (
-        <p className="text-center text-white/60">No new likes yet. People you matched with are in Chat.</p>
+        <p className="text-center text-white/60">No new requests yet. People you&apos;re connected with are in Chat.</p>
       )}
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -63,7 +63,7 @@ function LikesContent() {
                   <Link href={`/profile/${like.username}`} className="hover:underline">
                     <p className="text-white font-bold text-lg">{like.username}</p>
                   </Link>
-                  <p className="text-white/80 text-sm">Liked you</p>
+                  <p className="text-white/80 text-sm">Wants to connect</p>
                 </div>
               </div>
             </div>

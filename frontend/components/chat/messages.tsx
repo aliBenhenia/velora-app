@@ -110,7 +110,7 @@ export const ChatMessages: React.FC<ChatMessagesProps> = ({
         {messages.length === 0 && !hasMoreMessages && (
           <div className="flex flex-col items-center text-center mt-16 px-6">
             <div className="text-5xl mb-3">👋</div>
-            <p className="text-white font-semibold">You matched{emptyName ? ` with ${emptyName}` : ''}!</p>
+            <p className="text-white font-semibold">You&apos;re connected{emptyName ? ` with ${emptyName}` : ''}! Say hi 👋</p>
             <p className="text-white/60 text-sm mt-1">Say hi, ask about something on their profile, or send a voice note.</p>
           </div>
         )}

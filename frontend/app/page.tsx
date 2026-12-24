@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowRight, Check, ChevronDown, Heart, MapPin, Mic, Phone, Search, Shield, Sparkles, Video, X, Eye, Coffee, Clock, MessageCircle,
+  ArrowRight, Check, GraduationCap, UserPlus, ChevronDown, Heart, MapPin, Mic, Phone, Search, Shield, Sparkles, Video, X, Eye, Coffee, Clock, MessageCircle,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
 
@@ -46,10 +46,10 @@ function Phone_({ children, className = '' }: { children: React.ReactNode; class
 }
 
 const PEOPLE = [
-  { name: 'Lina', age: 24, img: '/demo/lina.svg', km: 3, tags: ['#coffee', '#hiking', '#books'] },
-  { name: 'Adam', age: 27, img: '/demo/adam.svg', km: 6, tags: ['#football', '#cooking', '#travel'] },
-  { name: 'Salma', age: 25, img: '/demo/salma.svg', km: 2, tags: ['#music', '#art', '#beach'] },
-  { name: 'Hugo', age: 29, img: '/demo/hugo.svg', km: 9, tags: ['#cinema', '#gym', '#photo'] },
+  { name: 'Lina', age: 24, img: '/demo/lina.svg', km: 3, campus: 'Same campus', tags: ['#coffee', '#hiking', '#books'] },
+  { name: 'Adam', age: 23, img: '/demo/adam.svg', km: 6, campus: 'Engineering school', tags: ['#football', '#cooking', '#travel'] },
+  { name: 'Salma', age: 21, img: '/demo/salma.svg', km: 2, campus: 'Same campus', tags: ['#music', '#art', '#beach'] },
+  { name: 'Hugo', age: 24, img: '/demo/hugo.svg', km: 9, campus: 'Business school', tags: ['#cinema', '#gym', '#photo'] },
 ];
 
 /** The discover screen, swiping by itself. */
@@ -90,7 +90,8 @@ function SwipeDemo() {
             <img src={p.img} alt={`Demo profile ${p.name}`} className="h-full w-full object-cover" />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 pt-16">
               <p className="text-[19px] font-bold text-white">{p.name}, {p.age}</p>
-              <p className="mb-2 flex items-center gap-1 text-[11px] text-white/70"><MapPin className="h-3 w-3" /> {p.km} km away</p>
+              <p className="mb-1 flex items-center gap-1 text-[11px] text-white/70"><MapPin className="h-3 w-3" /> {p.km} km away</p>
+              <p className={`mb-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${p.campus === 'Same campus' ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' : 'bg-white/15 text-white/85'}`}><GraduationCap className="h-3 w-3" /> {p.campus}</p>
               <div className="flex flex-wrap gap-1">
                 {p.tags.map((t) => <span key={t} className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] text-white backdrop-blur">{t}</span>)}
               </div>
@@ -100,7 +101,7 @@ function SwipeDemo() {
       </div>
       <div className="mt-3 flex items-center justify-center gap-5">
         <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/80"><X className="h-5 w-5" /></span>
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-pink-500 text-white shadow-lg"><Heart className="h-6 w-6 fill-current" /></span>
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-purple-500 to-pink-500 text-white shadow-lg"><UserPlus className="h-6 w-6" /></span>
       </div>
     </div>
   );
@@ -120,15 +121,15 @@ function ChatDemo() {
         <Phone className="h-4 w-4 text-white/80" />
       </div>
       <div className="flex flex-1 flex-col justify-end gap-1.5 p-3 text-[11px]">
-        <span className="self-center rounded-full bg-white/10 px-2 py-0.5 text-[9px] text-white/60">You matched with Salma</span>
-        <span className="max-w-[78%] self-start rounded-2xl rounded-bl-md bg-neutral-800 px-3 py-1.5 text-white">Your playlist on your profile is too good 😄</span>
-        <span className="max-w-[78%] self-end rounded-2xl rounded-br-md bg-gradient-to-br from-purple-500 to-pink-500 px-3 py-1.5 text-white">Ha, finally someone noticed</span>
+        <span className="self-center rounded-full bg-white/10 px-2 py-0.5 text-[9px] text-white/60">You&apos;re connected with Salma</span>
+        <span className="max-w-[78%] self-start rounded-2xl rounded-bl-md bg-neutral-800 px-3 py-1.5 text-white">You&apos;re in the algorithms class too? 😄</span>
+        <span className="max-w-[78%] self-end rounded-2xl rounded-br-md bg-gradient-to-br from-purple-500 to-pink-500 px-3 py-1.5 text-white">Yes! The exam is next week 😅</span>
         <span className="flex items-center gap-2 self-end rounded-2xl rounded-br-md bg-gradient-to-br from-purple-500 to-pink-500 px-3 py-2 text-white">
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25">▶</span>
           <span className="flex h-3 items-end gap-[2px]">{[5, 9, 6, 11, 7, 10, 4, 8, 12, 6, 9, 5].map((h, k) => <span key={k} className="w-[2px] rounded bg-white/80" style={{ height: h }} />)}</span>
           <span className="text-[9px]">0:07</span>
         </span>
-        <span className="max-w-[78%] self-start rounded-2xl rounded-bl-md bg-neutral-800 px-3 py-1.5 text-white">Coffee on Saturday? ☕</span>
+        <span className="max-w-[78%] self-start rounded-2xl rounded-bl-md bg-neutral-800 px-3 py-1.5 text-white">Library on Saturday? We can revise together 📚</span>
       </div>
       <div className="flex items-center gap-2 p-2.5">
         <span className="flex-1 rounded-full bg-white/10 px-3 py-2 text-[11px] text-white/40">Message</span>
@@ -166,44 +167,44 @@ function CallDemo() {
 
 const TYPES = [
   {
-    key: 'shy',
-    label: 'A bit shy',
-    emoji: '🙈',
-    title: 'Nobody can message you out of nowhere.',
-    body: 'Only people you both liked can talk. Not sure what to write? Send a voice note, or just an emoji, and let the conversation start small.',
-    points: ['Messages only after a match', 'Voice notes when typing feels awkward', 'Block or report in one tap'],
+    key: 'study',
+    label: 'Study partner',
+    emoji: '📚',
+    title: 'Revise with someone who takes the same exams.',
+    body: 'Find students in your field or on your campus who want to study, quiz each other or share notes before exams. Working with someone keeps you going.',
+    points: ['"Same campus" badge on cards', 'Filter by interests like #math or #code', 'Plan a session in chat or on a video call'],
   },
   {
-    key: 'busy',
-    label: 'Always busy',
-    emoji: '⏱️',
-    title: 'Five minutes a day is enough.',
-    body: 'Set your age range and distance once. Velora shows the people who fit, closest first, so you are not scrolling for an hour.',
-    points: ['Filters for age, distance and interests', 'People near you come first', 'Notifications when someone likes you'],
-  },
-  {
-    key: 'serious',
-    label: 'Looking for something real',
-    emoji: '💛',
-    title: 'Profiles you can actually read.',
-    body: 'Photos, a short bio and the things people care about. You know what you have in common before you say hi.',
-    points: ['Shared interests shown up front', 'See who viewed your profile', 'Video call before you meet in person'],
+    key: 'project',
+    label: 'Project teammate',
+    emoji: '💻',
+    title: 'Build your team for the next project or hackathon.',
+    body: 'Show what you are good at, see what others work on, and team up with people who want to ship something, not just talk about it.',
+    points: ['Your skills and interests on your card', 'See who wants to team up near you', 'Voice notes and calls to plan fast'],
   },
   {
     key: 'new',
-    label: 'New in town',
-    emoji: '📍',
-    title: 'Find people who already know the good spots.',
-    body: 'Moved for work or school? See who is around you and start with a coffee. Your exact location is never shown, only the distance.',
-    points: ['Only the distance is shown', 'See how far each person is', 'Change your location any time'],
+    label: 'New on campus',
+    emoji: '🎓',
+    title: 'First year, new city, nobody you know yet?',
+    body: 'Add your school and people from the same campus get a badge on your card. Start with a coffee between classes. Your exact location is never shown, only the distance.',
+    points: ['Meet students from your campus', 'Only the distance is shown, never your address', 'Works for any school or university'],
   },
   {
-    key: 'talker',
-    label: 'Love a good talk',
-    emoji: '💬',
-    title: 'Chat, voice and video in one place.',
-    body: 'No need to give your number to anyone. Text, voice notes, voice calls and video calls all happen inside Velora, and you can hang up any time.',
-    points: ['Voice and video calls built in', 'Your number stays private', 'Pick your own chat wallpaper'],
+    key: 'sport',
+    label: 'Sport & hobbies',
+    emoji: '⚽',
+    title: 'Find people for a match, a run or a jam session.',
+    body: 'Football on Sunday, gym before class, chess, music, photography: find students nearby who are into the same things.',
+    points: ['Shared interests shown up front', 'People near you come first', 'Free, no paywall'],
+  },
+  {
+    key: 'language',
+    label: 'Language exchange',
+    emoji: '🗣️',
+    title: 'Practise English, French or Spanish for real.',
+    body: 'Swap languages with another student: you help with yours, they help with theirs. Voice notes make it easy to practise without pressure.',
+    points: ['Voice notes to practise speaking', 'Video calls when you are ready', 'Your number stays private'],
   },
 ] as const;
 
@@ -213,7 +214,7 @@ function WhoAreYou() {
   return (
     <section id="for-you" className="mx-auto max-w-6xl px-5 py-20 md:py-28">
       <motion.div {...fadeUp} className="mx-auto mb-10 max-w-2xl text-center">
-        <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-[#ff8a3d]">Made for you, whoever you are</p>
+        <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-[#ff8a3d]">Every kind of student</p>
         <h2 className="text-[34px] font-bold leading-[1.1] text-white md:text-5xl">Which one sounds like you?</h2>
       </motion.div>
 
@@ -262,8 +263,10 @@ function WhoAreYou() {
 /* ------------------------------------------------------------------ */
 
 const FAQ = [
-  { q: 'Is it really free?', a: 'Yes. Likes, chat, voice notes, voice and video calls are all free. There is no paid plan and nothing hidden behind one.' },
-  { q: 'Who can send me messages?', a: 'Only people you matched with, which means you both liked each other. If someone bothers you, block or report them from their profile or the chat.' },
+  { q: 'Is it really free?', a: 'Yes. Likes, chat, voice notes, voice and video calls are all free. There is no paid plan and nothing hidden behind one. We are students too.' },
+  { q: 'Is it only for students?', a: 'It is made for students, but anyone 18 or older can join. You must be 18+ to sign up. Adding your school is optional.' },
+  { q: 'Is this a dating app?', a: 'No. Velora is for finding study partners, project teammates and friends. You choose what you are looking for on your profile.' },
+  { q: 'Who can send me messages?', a: 'Only people you are connected with, which means you both tapped Connect. If someone bothers you, block or report them from their profile or the chat.' },
   { q: 'Can people see where I live?', a: 'No. Others only see roughly how far away you are, never your address or exact position.' },
   { q: 'Do I need to share my phone number?', a: 'No. You sign up with just your email, and calls happen inside Velora.' },
   { q: 'Who made Velora?', a: 'Velora started as Matcha, a project at 1337 Coding School (part of the 42 network), built by Ali Benhenia and Nourdine, and grew into a full app. The profiles in the pictures on this page are drawings, not real people.' },
@@ -307,7 +310,7 @@ const FOUNDERS = [
     role: 'Co-founder',
     photo: 'https://ali-benhenia.vercel.app/me.jpg',
     initials: 'AB',
-    note: 'Turned our school project into the app you see here: the chat, calls and the new design.',
+    note: 'Turned our school project into the app you see here: the chat, calls and the student features.',
     links: [
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ali-benhenia/' },
       { label: 'GitHub', href: 'https://github.com/aliBenhenia' },
@@ -346,8 +349,8 @@ function Founders() {
     <section id="team" className="mx-auto max-w-5xl px-5 py-20">
       <motion.div {...fadeUp} className="mx-auto mb-10 max-w-2xl text-center">
         <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-[#ff8a3d]">Who made Velora</p>
-        <h2 className="mb-4 text-[32px] font-bold leading-[1.1] md:text-4xl">Two friends from 1337 who wanted a calmer way to meet people</h2>
-        <p className="text-[16px] text-white/60">It started as our Matcha project at 1337 Coding School. We kept going because we wanted an app we would actually use ourselves.</p>
+        <h2 className="mb-4 text-[32px] font-bold leading-[1.1] md:text-4xl">Two friends from 1337 who wanted an easier way to find their people</h2>
+        <p className="text-[16px] text-white/60">It started as our Matcha project at 1337 Coding School. We kept going because finding teammates and study partners on a big campus is harder than it should be.</p>
       </motion.div>
       <div className="grid gap-5 md:grid-cols-2">
         {FOUNDERS.map((f, n) => (
@@ -417,16 +420,16 @@ export default function Home() {
         <div>
           <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
             className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[13px] text-white/75">
-            <Sparkles className="h-3.5 w-3.5 text-[#ff8a3d]" /> Free. No paywall, no tricks.
+            <Sparkles className="h-3.5 w-3.5 text-[#ff8a3d]" /> Made by students, for students · 100% free
           </motion.p>
           <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.05 }}
             className="mb-5 text-[44px] font-bold leading-[1.02] tracking-tight sm:text-6xl md:text-[68px]">
-            Less swiping.<br />
-            <span className="bg-gradient-to-r from-[#ff4d3d] to-[#ff8f1a] bg-clip-text text-transparent">More talking.</span>
+            Meet students<br />
+            <span className="bg-gradient-to-r from-[#ff4d3d] to-[#ff8f1a] bg-clip-text text-transparent">near your campus.</span>
           </motion.h1>
           <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.12 }}
             className="mb-8 max-w-lg text-[18px] leading-relaxed text-white/70">
-            Meet people near you who like what you like. When it&apos;s mutual, say hi by text, a voice note, or a quick video call. No number swapping needed.
+            Find study partners, project teammates and new friends near your campus. See what you have in common, connect when it&apos;s mutual, then chat, send a voice note or jump on a video call. Free, always.
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
             className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -437,7 +440,7 @@ export default function Home() {
           </motion.div>
           <motion.ul initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.35 }}
             className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-white/60">
-            {['Takes 2 minutes', 'Only matches can message you', 'Works on any phone'].map((x) => (
+            {['For students 18+', 'Same campus badge', 'Only connections can message you'].map((x) => (
               <li key={x} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-[#ff8a3d]" />{x}</li>
             ))}
           </motion.ul>
@@ -448,7 +451,7 @@ export default function Home() {
           <Phone_ className="h-[560px] sm:h-[600px]"><SwipeDemo /></Phone_>
           <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
             className="absolute -left-14 top-24 hidden items-center gap-2 rounded-2xl border border-white/10 bg-neutral-900/90 px-3 py-2.5 text-[13px] shadow-xl backdrop-blur sm:flex">
-            <Heart className="h-4 w-4 fill-[#ff4d3d] text-[#ff4d3d]" /> It&apos;s a match!
+            <UserPlus className="h-4 w-4 text-[#ff8a3d]" /> You&apos;re connected!
           </motion.div>
           <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
             className="absolute -right-12 bottom-32 hidden items-center gap-2 rounded-2xl border border-white/10 bg-neutral-900/90 px-3 py-2.5 text-[13px] shadow-xl backdrop-blur sm:flex">
@@ -461,9 +464,9 @@ export default function Home() {
       <section className="border-y border-white/10 bg-white/[0.02]">
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-14 md:grid-cols-3">
           {[
-            { i: Coffee, t: 'Real conversations', d: 'Matches are people you both chose. That makes the first message a lot easier.' },
-            { i: Shield, t: 'You stay in control', d: 'Decide who can reach you. Block, report or unmatch whenever you want.' },
-            { i: Clock, t: 'Respects your time', d: 'Filters do the sorting, so a few minutes a day is plenty.' },
+            { i: Coffee, t: 'Real people, real goals', d: 'Every card shows what someone is looking for: a study partner, a teammate, a friend.' },
+            { i: Shield, t: 'You stay in control', d: 'Only people you both chose can message. Block, report or disconnect whenever you want.' },
+            { i: Clock, t: 'Fits a student life', d: 'Filters do the sorting, so a few minutes between classes is plenty.' },
           ].map(({ i: I, t, d }) => (
             <motion.div key={t} {...fadeUp} className="flex gap-4">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 text-[#ff8a3d]"><I className="h-5 w-5" /></span>
@@ -482,15 +485,15 @@ export default function Home() {
       <section id="inside" className="relative mx-auto max-w-6xl px-5 py-20 md:py-28">
         <motion.div {...fadeUp} className="mx-auto mb-14 max-w-2xl text-center">
           <p className="mb-3 text-[13px] font-semibold uppercase tracking-[0.18em] text-[#ff8a3d]">Inside the app</p>
-          <h2 className="mb-4 text-[34px] font-bold leading-[1.1] md:text-5xl">From &ldquo;hi&rdquo; to &ldquo;see you Saturday&rdquo;</h2>
-          <p className="text-[17px] text-white/60">Everything you need to get to know someone, in one app.</p>
+          <h2 className="mb-4 text-[34px] font-bold leading-[1.1] md:text-5xl">From &ldquo;hi&rdquo; to &ldquo;see you at the library&rdquo;</h2>
+          <p className="text-[17px] text-white/60">Everything you need to find your people on campus, in one app.</p>
         </motion.div>
 
         <div className="grid gap-12 md:grid-cols-3 md:gap-8">
           {[
-            { el: <SwipeDemo />, icon: Search, t: '1. Find people', d: 'Swipe through people near you, or search by age, distance and interests.' },
+            { el: <SwipeDemo />, icon: Search, t: '1. Find students', d: 'Swipe through students near you, or search by distance, campus and interests.' },
             { el: <ChatDemo />, icon: MessageCircle, t: '2. Talk', d: 'Text, emojis and voice notes. Set a chat wallpaper, even your own photo.' },
-            { el: <CallDemo />, icon: Video, t: '3. Call before you meet', d: 'A quick video call tells you more than a hundred messages.' },
+            { el: <CallDemo />, icon: Video, t: '3. Call or meet up', d: 'Plan a study session or a project call, then meet on campus.' },
           ].map(({ el, icon: I, t, d }, n) => (
             <motion.div key={t} {...fadeUp} transition={{ ...fadeUp.transition, delay: n * 0.1 }} className="flex flex-col items-center text-center">
               <Phone_ className="mb-7 h-[440px] w-[230px]">{el}</Phone_>
@@ -504,7 +507,7 @@ export default function Home() {
         <motion.div {...fadeUp} className="mt-16 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { i: Eye, t: 'See who viewed you' },
-            { i: Heart, t: 'See who liked you' },
+            { i: UserPlus, t: 'See who wants to connect' },
             { i: Phone, t: 'Voice and video calls' },
             { i: MapPin, t: 'Distance only, never your address' },
           ].map(({ i: I, t }) => (
@@ -524,8 +527,8 @@ export default function Home() {
         <motion.div {...fadeUp}
           className="relative mx-auto max-w-4xl overflow-hidden rounded-[2.2rem] bg-gradient-to-br from-[#ff4d3d] to-[#ff8f1a] px-7 py-14 text-center md:py-20">
           <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/15 blur-3xl" />
-          <h2 className="relative mb-4 text-[34px] font-bold leading-[1.1] text-white md:text-5xl">Someone near you<br className="hidden sm:block" /> likes the same things.</h2>
-          <p className="relative mx-auto mb-8 max-w-md text-[17px] text-white/90">Make your profile, add a few photos, and say hi. It&apos;s free, and it takes about two minutes.</p>
+          <h2 className="relative mb-4 text-[34px] font-bold leading-[1.1] text-white md:text-5xl">Your study partner might be<br className="hidden sm:block" /> one building away.</h2>
+          <p className="relative mx-auto mb-8 max-w-md text-[17px] text-white/90">Make your profile, add your campus and what you&apos;re looking for, and say hi. It&apos;s free and takes about two minutes.</p>
           <Link href="/auth/registration"
             className="relative inline-flex h-14 items-center gap-2 rounded-full bg-black px-8 text-[17px] font-semibold text-white transition hover:bg-neutral-900 active:scale-[0.98]">
             Create my free profile <ArrowRight className="h-4 w-4" />

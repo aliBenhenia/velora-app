@@ -25,7 +25,7 @@ const fail = (res: Response, error: unknown, what: string) => {
 const refuse = (res: Response, reason: string) => {
   if (reason === 'missing') return res.status(404).json({ error: 'User not found' });
   if (reason === 'blocked') return res.status(403).json({ error: 'BLOCKED', message: 'You can not message this user' });
-  return res.status(403).json({ error: 'NOT_MATCHED', message: 'You must match with this user to chat' });
+  return res.status(403).json({ error: 'NOT_MATCHED', message: 'You can chat once you are both connected' });
 };
 
 export async function getCurrentUser(req: Request, res: Response) {

@@ -93,8 +93,8 @@ export const UserList: React.FC<UserListProps> = ({ users, selectedUserId, searc
         <div className="mx-auto mb-5 w-16 h-16 rounded-full bg-white/5 flex items-center justify-center">
           <HeartHandshake className="w-8 h-8 text-purple-300" />
         </div>
-        <p className="font-semibold text-white">No matches yet</p>
-        <p className="text-sm mt-1">When you and someone like each other, you can chat here.</p>
+        <p className="font-semibold text-white">No connections yet</p>
+        <p className="text-sm mt-1">When you and another student both tap Connect, you can chat here.</p>
         <Link href="/discover" className="inline-block mt-5 px-5 py-2.5 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-sm font-semibold text-white">
           Start discovering
         </Link>
@@ -107,7 +107,7 @@ export const UserList: React.FC<UserListProps> = ({ users, selectedUserId, searc
     <div className={compact ? 'pb-4' : 'px-2 pb-4'}>
       {fresh.length > 0 && !q && (
         <div className="pb-2">
-          <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-white/45">New matches</p>
+          <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-white/45">New connections</p>
           <div className="flex gap-2 overflow-x-auto no-scrollbar px-2 pb-1">
             {fresh.map((u) => <MatchBubble key={u.id} user={u} onSelect={() => onSelectUser(u.id)} />)}
           </div>
@@ -118,7 +118,7 @@ export const UserList: React.FC<UserListProps> = ({ users, selectedUserId, searc
         <UserItem key={u.id} user={u} isSelected={selectedUserId === u.id} onSelect={() => onSelectUser(u.id)} meta={conversationMeta[u.id]} currentUserId={currentUserId} />
       ))}
       {!q && talking.length === 0 && (
-        <p className="px-6 py-8 text-center text-sm text-white/50">Tap a new match above to send the first message.</p>
+        <p className="px-6 py-8 text-center text-sm text-white/50">Tap a new connection above to send the first message.</p>
       )}
     </div>
   );

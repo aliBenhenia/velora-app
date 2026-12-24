@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Heart, HeartCrack, MessageCircle, Flag, ThumbsDown, ThumbsUp, Sparkles } from "lucide-react";
+import { Heart, HeartCrack, MessageCircle, Flag, ThumbsDown, ThumbsUp, Sparkles, UserPlus } from "lucide-react";
 import api, { errorMessage } from "@/lib/api";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
@@ -65,13 +65,13 @@ export default function ProfileActions({ isCurrentUser, username, userId }: Prof
             const isMatch = res.data.isMatch;
             setLikeStatus({ iLiked: true, theyLiked: likeStatus.theyLiked, isMatch });
             if (isMatch) {
-                toast.success(`You matched with ${username}! 🎉`);
+                toast.success(`You're connected with ${username}! 🎉`);
             } else {
-                toast.success(`You liked ${username}`);
+                toast.success(`Request sent to ${username}`);
             }
         } catch (err) {
             console.error("Error liking user:", err);
-            toast.error(errorMessage(err, "Failed to like user"));
+            toast.error(errorMessage(err, "Could not send the request"));
         } finally {
             setIsLikeActionPending(false);
         }
@@ -82,10 +82,10 @@ export default function ProfileActions({ isCurrentUser, username, userId }: Prof
         try {
             await api.delete(`/like/${username}`);
             setLikeStatus({ iLiked: false, theyLiked: likeStatus.theyLiked, isMatch: false });
-            toast.success(`Unliked ${username}`);
+            toast.success(`Connection with ${username} removed`);
         } catch (err) {
             console.error("Error unliking user:", err);
-            toast.error("Failed to unlike user");
+            toast.error("Could not remove the connection");
         } finally {
             setIsLikeActionPending(false);
         }
@@ -221,7 +221,7 @@ export default function ProfileActions({ isCurrentUser, username, userId }: Prof
                     className="flex items-center gap-2 px-6 py-3 bg-gray-700 hover:bg-gray-600 text-gray-200 rounded-xl shadow-lg transition-all duration-300 border border-gray-600 disabled:opacity-50"
                 >
                     <HeartCrack className="w-5 h-5 text-red-400" />
-                    Unlike
+                    Cancel request
                 </motion.button>
             );
         }
@@ -231,7 +231,7 @@ export default function ProfileActions({ isCurrentUser, username, userId }: Prof
                 <div className="flex flex-col gap-1">
                     <span className="text-xs text-pink-400 font-medium px-1 flex items-center gap-1">
                         <Heart className="w-3 h-3 fill-pink-400" />
-                        {username} liked you
+                        {username} wants to connect
                     </span>
                     <motion.button
                         whileHover={{ scale: 1.05 }}
@@ -240,8 +240,8 @@ export default function ProfileActions({ isCurrentUser, username, userId }: Prof
                         disabled={isLikeActionPending}
                         className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white rounded-xl shadow-lg transition-all duration-300 font-semibold shadow-pink-900/30 disabled:opacity-50"
                     >
-                        <Heart className="w-5 h-5" />
-                        Like Back
+                        <UserPlus className="w-5 h-5" />
+                        Accept
                     </motion.button>
                 </div>
             );
@@ -255,8 +255,8 @@ export default function ProfileActions({ isCurrentUser, username, userId }: Prof
                 disabled={isLikeActionPending}
                 className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-700 hover:to-rose-700 text-white rounded-xl shadow-lg transition-all duration-300 font-semibold shadow-pink-900/30 disabled:opacity-50"
             >
-                <Heart className="w-5 h-5" />
-                Like
+                <UserPlus className="w-5 h-5" />
+                Connect
             </motion.button>
         );
     };

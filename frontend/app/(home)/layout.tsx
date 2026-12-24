@@ -13,7 +13,7 @@ import { NotificationsProvider } from "@/contexts/notifications-provider";
 import LightPillar from "@/components/LightPillar";
 import api from "@/lib/api";
 import { motion } from "framer-motion";
-import { Flame, Heart, MessageCircle, User, LogOut, MapPin, Navigation } from "lucide-react";
+import { Flame, UserPlus, MessageCircle, User, LogOut, MapPin, Navigation } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, useCallback, useRef } from "react";
 import { Loader2 } from "lucide-react";
@@ -591,7 +591,7 @@ export default function HomeLayout({
                     <div className="flex items-center justify-around">
                       {[
                         { id: "discover", icon: Flame, label: "Discover" },
-                        { id: "likes", icon: Heart, label: "Likes" },
+                        { id: "likes", icon: UserPlus, label: "Requests" },
                         { id: "chat", icon: MessageCircle, label: "Chat" },
                         { id: `profile/${user?.username}`, icon: User, label: "Profile" },
                       ].map((tab) => (

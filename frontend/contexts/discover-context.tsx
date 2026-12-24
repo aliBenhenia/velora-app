@@ -34,6 +34,8 @@ export interface Suggestions {
   biography: string | null;
   city: string | null;
   country: string | null;
+  campus?: string | null;
+  goals?: string[];
   fame_rating: string;
   last_seen: string;
   is_online: boolean;

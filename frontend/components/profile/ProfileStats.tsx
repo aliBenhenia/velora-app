@@ -34,14 +34,14 @@ export default function ProfileStats({ stats, isCurrentUser }: ProfileStatsProps
         },
         {
             icon: Heart,
-            label: "Likes Received",
+            label: "Requests received",
             value: stats?.likes || 0,
             special: false,
             onClick: undefined,
         },
         {
             icon: Flame,
-            label: "Matches",
+            label: "Connections",
             value: stats?.matches || 0,
             special: false,
             onClick: undefined,

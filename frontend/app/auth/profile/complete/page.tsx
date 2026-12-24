@@ -296,11 +296,11 @@ export default function ProfileCompletePage() {
               >
                 <div className="text-center mb-8">
                   <Heart className="w-12 h-12 text-purple-300 mx-auto mb-4" />
-                  <h2 className="text-3xl font-bold text-white mb-2">Who are you interested in?</h2>
-                  <p className="text-purple-200">Who would you like to meet?</p>
+                  <h2 className="text-3xl font-bold text-white mb-2">Who should we show you?</h2>
+                  <p className="text-purple-200">Study partners, teammates or friends. You can change this later.</p>
                 </div>
                 <div className="grid grid-cols-1 gap-4">
-                  {(["men", "women", "both"] as SexualPreference[]).map((preference) => (
+                  {(["both", "women", "men"] as SexualPreference[]).map((preference) => (
                     <button
                       key={preference}
                       onClick={() => handlePreferenceSelect(preference)}
@@ -309,7 +309,7 @@ export default function ProfileCompletePage() {
                         : "border-white/20 bg-white/5 hover:border-purple-400/50 hover:bg-white/10"
                         }`}
                     >
-                      <span className="text-white text-lg capitalize font-medium">{preference}</span>
+                      <span className="text-white text-lg font-medium">{preference === "both" ? "Everyone" : preference === "women" ? "Women only" : "Men only"}</span>
                     </button>
                   ))}
                 </div>

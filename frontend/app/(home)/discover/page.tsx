@@ -3,7 +3,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion';
-import { Heart, Info, Loader, MapPin, RotateCcw, X } from 'lucide-react';
+import { GraduationCap, Info, UserPlus, Loader, MapPin, RotateCcw, X } from 'lucide-react';
+import { sameCampus } from '@/lib/campus';
+import { goalInfo } from '@/lib/goals';
 import Image from 'next/image';
 import { toast } from 'sonner';
 import api, { errorMessage } from '@/lib/api';
@@ -16,10 +18,12 @@ const SWIPE_DISTANCE = 110;
 
 /** One profile card. The top card can be dragged; the one under it just waits. */
 function ProfileCard({
-  profile, myTags, top, onSwipe, onInfo, swipeRef,
+  profile, myTags, myCampus, myGoals, top, onSwipe, onInfo, swipeRef,
 }: {
   profile: Suggestions;
   myTags: Set<string>;
+  myCampus?: string | null;
+  myGoals?: string[];
   top: boolean;
   onSwipe: (dir: 'left' | 'right') => void;
   onInfo: () => void;
@@ -92,10 +96,10 @@ function ProfileCard({
         {top && (
           <>
             <motion.div style={{ opacity: likeOpacity }} className="absolute top-10 left-6 z-20 -rotate-12 border-4 border-emerald-400 text-emerald-400 font-black text-3xl px-3 rounded-lg">
-              LIKE
+              CONNECT
             </motion.div>
             <motion.div style={{ opacity: nopeOpacity }} className="absolute top-10 right-6 z-20 rotate-12 border-4 border-rose-500 text-rose-500 font-black text-3xl px-3 rounded-lg">
-              NOPE
+              SKIP
             </motion.div>
           </>
         )}
@@ -111,6 +115,12 @@ function ProfileCard({
                 {profile.is_online ? 'Online now · ' : ''}
                 <MapPin className="w-3.5 h-3.5" /> {profile.distance} km away
               </p>
+              {profile.campus && (
+                <p className={`mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${sameCampus(profile.campus, myCampus) ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white' : 'bg-white/15 text-white/90'}`}>
+                  <GraduationCap className="w-3.5 h-3.5" />
+                  {sameCampus(profile.campus, myCampus) ? `Same campus · ${profile.campus}` : profile.campus}
+                </p>
+              )}
             </div>
             <button
               onClick={onInfo}
@@ -120,6 +130,21 @@ function ProfileCard({
               <Info className="w-5 h-5" />
             </button>
           </div>
+
+          {(profile.goals?.length ?? 0) > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {profile.goals!.map((g) => {
+                const info = goalInfo(g);
+                if (!info) return null;
+                const both = myGoals?.includes(g);
+                return (
+                  <span key={g} className={`px-2.5 py-1 rounded-full text-xs ${both ? 'bg-white text-black font-semibold' : 'bg-white/15 text-white/90'}`}>
+                    {info.emoji} {info.label}{both ? ' · you too' : ''}
+                  </span>
+                );
+              })}
+            </div>
+          )}
 
           {profile.biography && <p className="mt-2 text-sm text-white/85 line-clamp-2">{profile.biography}</p>}
 
@@ -236,8 +261,8 @@ export default function DiscoverPage() {
       <div className="relative flex-1 min-h-0 w-full max-w-md mx-auto mt-2 select-none">
         {current ? (
           <>
-            {next && <ProfileCard key={next.id} profile={next} myTags={myTags} top={false} onSwipe={() => undefined} onInfo={() => undefined} />}
-            <ProfileCard key={current.id} profile={current} myTags={myTags} top onSwipe={onSwipe} onInfo={() => setDetails(current)} swipeRef={swipeTop} />
+            {next && <ProfileCard key={next.id} profile={next} myTags={myTags} myCampus={user?.campus} myGoals={user?.goals} top={false} onSwipe={() => undefined} onInfo={() => undefined} />}
+            <ProfileCard key={current.id} profile={current} myTags={myTags} myCampus={user?.campus} myGoals={user?.goals} top onSwipe={onSwipe} onInfo={() => setDetails(current)} swipeRef={swipeTop} />
           </>
         ) : (
           <div className="h-full flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-neutral-900 text-center px-8 gap-3">
@@ -267,13 +292,13 @@ export default function DiscoverPage() {
           <X className="w-8 h-8" strokeWidth={3} />
         </motion.button>
         <motion.button
-          aria-label="Like"
+          aria-label="Connect"
           onClick={() => press('right')}
           disabled={!current}
           whileTap={{ scale: 0.9 }}
           className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/30 disabled:opacity-30"
         >
-          <Heart className="w-8 h-8 fill-white" />
+          <UserPlus className="w-8 h-8" />
         </motion.button>
         <motion.button
           aria-label="See full profile"
@@ -301,6 +326,7 @@ export default function DiscoverPage() {
                 <div>
                   <h2 className="text-xl font-bold text-white">{details.first_name || details.username}, {details.age}</h2>
                   <p className="text-sm text-white/60">@{details.username} · {[details.city, details.country].filter(Boolean).join(', ')} · {details.distance} km</p>
+                  {details.campus && <p className="mt-0.5 flex items-center gap-1.5 text-sm text-white/75"><GraduationCap className="w-4 h-4" /> {details.campus}{sameCampus(details.campus, user?.campus) ? ' · same as you' : ''}</p>}
                 </div>
                 <button onClick={() => setDetails(null)} aria-label="Close" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white">
                   <X className="w-5 h-5" />
@@ -308,6 +334,16 @@ export default function DiscoverPage() {
               </div>
               <div className="p-5 space-y-5 text-white">
                 {details.biography && <p className="text-white/85 leading-relaxed">{details.biography}</p>}
+                {(details.goals?.length ?? 0) > 0 && (
+                  <div>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">Looking for</p>
+                    <div className="flex flex-wrap gap-2">
+                      {details.goals!.map((g) => goalInfo(g) && (
+                        <span key={g} className="px-3 py-1.5 rounded-full text-sm bg-white/10 text-white/85">{goalInfo(g)!.emoji} {goalInfo(g)!.label}</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {details.tags.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {details.tags.map((t) => (
@@ -328,8 +364,8 @@ export default function DiscoverPage() {
                   ))}
                 </div>
                 <div className="flex gap-3 pb-4">
-                  <button onClick={() => { setDetails(null); press('left'); }} className="flex-1 h-12 rounded-full border border-white/15 text-white font-semibold">Pass</button>
-                  <button onClick={() => { setDetails(null); press('right'); }} className="flex-1 h-12 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold">Like</button>
+                  <button onClick={() => { setDetails(null); press('left'); }} className="flex-1 h-12 rounded-full border border-white/15 text-white font-semibold">Skip</button>
+                  <button onClick={() => { setDetails(null); press('right'); }} className="flex-1 h-12 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold">Connect</button>
                 </div>
               </div>
             </motion.div>

@@ -16,11 +16,11 @@ import { NotificationWrapper } from "@/types/websocket.types";
 
 const getNotificationMessage = (type: string, username: string): string => {
   switch (type) {
-    case "like":    return `${username} liked your profile`;
-    case "match":   return `You matched with ${username}!`;
+    case "like":    return `${username} wants to connect`;
+    case "match":   return `You're connected with ${username}!`;
     case "view":    return `${username} viewed your profile`;
     case "message": return `New message from ${username}`;
-    case "unlike":  return `${username} unliked your profile`;
+    case "unlike":  return `${username} removed the connection`;
     default:        return "New notification";
   }
 };
