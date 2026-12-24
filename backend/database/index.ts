@@ -1,8 +1,8 @@
 import * as entities from "./entities/index.js";
 import { pool } from "../src/config/config.js";
-import { seedDemoProfiles, removeUsers } from "./demo.js";
+import { removeUsers } from "./demo.js";
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 const currentVersion = async (): Promise<number> => {
   const { rows } = await pool.query("SELECT to_regclass('public.schema_meta') AS meta");
@@ -70,7 +70,8 @@ export async function initDB() {
     // Accounts the owner asked to remove.
     await removeUsers("username = ANY($1)", [["ayalim"]]);
 
-    if (process.env.DEMO_PROFILES !== "false") await seedDemoProfiles();
+    // The owner asked to keep only real people: every test profile goes, and no new ones are made.
+    await removeUsers("is_demo = TRUE");
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS schema_meta (id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1), version INT NOT NULL);
